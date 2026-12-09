@@ -1,0 +1,3283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵鉴智能科技（江阴）有限公司｜工业机器视觉与AI智能检测系统</title>
+  <!-- 加载 Tailwind CSS（配合下方内嵌基础布局CSS，确保断网离线双击亦可正常渲染） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: { 950: '#080D18', 900: '#0D1726', 800: '#101D30', 700: '#182B45' },
+              ice: { 400: '#45C8FF', 500: '#00B8F0', 600: '#0090C5' },
+              ok: '#50B848',
+              ng: '#EF4444',
+              ink: '#F4F7FC'
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* ==========================================================================
+       1. 核心设计变量与离线基础保障（确保无网络环境双击HTML仍保持16:9高端视觉）
+       ========================================================================== */
+    :root {
+      --bg-deep: #080D18;
+      --bg-panel: #101D30;
+      --bg-card: rgba(16, 29, 48, 0.78);
+      --cyan-primary: #00B8F0;
+      --cyan-bright: #45C8FF;
+      --brand-green: #50B848;
+      --danger-red: #EF4444;
+      --warn-amber: #F59E0B;
+      --text-main: #F4F7FC;
+      --text-sub: #94A3B8;
+      --border-tech: rgba(69, 200, 255, 0.18);
+      --transition-slide: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 离线兜底基础网格与Flex工具类 */
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .hidden { display: none !important; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+
+    /* ==========================================================================
+       2. 16:9 演示舞台与响应式适配（支持 1080p / 2K / 4K / 笔记本 / 平板）
+       ========================================================================== */
+    #app-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, #101D30 0%, #080D18 72%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 精密光学刻度背景底纹（低对比度，不干扰阅读） */
+    .optical-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(69, 200, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(69, 200, 255, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    #presentation-stage {
+      width: 100%;
+      height: 100%;
+      max-width: 177.78vh; /* 严格维持 16:9 视觉比例锚点 */
+      max-height: 56.25vw;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(10, 17, 30, 0.96), rgba(8, 13, 24, 0.99));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(69, 200, 255, 0.12);
+    }
+
+    /* 小屏或竖屏平板适配：允许容器内部安全缩放 */
+    @media (max-aspect-ratio: 4/3) {
+      #presentation-stage {
+        max-width: 100vw;
+        max-height: 100vh;
+        border: none;
+      }
+    }
+
+    /* ==========================================================================
+       3. 章节页面与转场动效
+       ========================================================================== */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: clamp(20px, 3vw, 48px) clamp(24px, 4vw, 64px) clamp(56px, 6.5vh, 72px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.992);
+      transition: opacity var(--transition-slide), transform var(--transition-slide), visibility 0.55s;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(69, 200, 255, 0.25) transparent;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 2;
+    }
+
+    .slide.exit-prev {
+      opacity: 0;
+      transform: translateY(-18px) scale(0.992);
+    }
+
+    /* 分层入场动画（由 .active 类触发或重播） */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active .anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide.active .delay-1 { transition-delay: 0.08s; }
+    .slide.active .delay-2 { transition-delay: 0.16s; }
+    .slide.active .delay-3 { transition-delay: 0.24s; }
+    .slide.active .delay-4 { transition-delay: 0.32s; }
+    .slide.active .delay-5 { transition-delay: 0.42s; }
+    .slide.active .delay-6 { transition-delay: 0.52s; }
+
+    /* 重播时瞬时重置 */
+    .slide.replaying .anim-item {
+      transition: none !important;
+      opacity: 0 !important;
+      transform: translateY(16px) !important;
+    }
+
+    /* ==========================================================================
+       4. 工业科技卡片、数据徽章与排版规范
+       ========================================================================== */
+    .tech-card {
+      background: rgba(16, 29, 48, 0.72);
+      border: 1px solid rgba(69, 200, 255, 0.16);
+      border-radius: 14px;
+      transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    }
+    .tech-card:hover {
+      border-color: rgba(69, 200, 255, 0.45);
+      background: rgba(20, 36, 58, 0.88);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      background: rgba(0, 184, 240, 0.12);
+      border: 1px solid rgba(69, 200, 255, 0.28);
+      color: #45C8FF;
+    }
+
+    .tag-demo {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FBBF24;
+    }
+
+    .tag-ok {
+      background: rgba(80, 184, 72, 0.15);
+      border: 1px solid rgba(80, 184, 72, 0.4);
+      color: #6EE766;
+    }
+
+    .tag-ng {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+
+    .slide-kicker {
+      font-size: clamp(11px, 0.85vw, 13px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #00B8F0;
+      font-weight: 600;
+    }
+
+    .slide-title {
+      font-size: clamp(24px, 2.5vw, 42px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: #F4F7FC;
+      margin: 4px 0 0;
+    }
+
+    /* ==========================================================================
+       5. 专用光学扫描与SVG绘制动效
+       ========================================================================== */
+    @keyframes scanSweepVertical {
+      0% { transform: translateY(-10%); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(105%); opacity: 0; }
+    }
+    .scan-beam-h {
+      animation: scanSweepVertical 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.6s ease-out infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    /* ==========================================================================
+       6. 演示控制HUD与纯演示模式
+       ========================================================================== */
+    #hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      pointer-events: none;
+    }
+    #progress-track {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    #progress-bar {
+      height: 100%;
+      width: 6.66%;
+      background: linear-gradient(90deg, #00B8F0, #45C8FF, #50B848);
+      transition: width 0.4s ease;
+    }
+
+    #hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(8, 13, 24, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(69, 200, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    body.pure-mode #hud-bottom,
+    body.pure-mode #hud-top-badge {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(20px);
+    }
+    body.pure-mode #hud-top-badge {
+      transform: translateY(-20px);
+    }
+
+    /* 纯演示模式下右上角仅保留极淡恢复提示 */
+    #pure-restore-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    body.pure-mode #pure-restore-btn {
+      opacity: 0.35;
+      pointer-events: auto;
+    }
+    body.pure-mode #pure-restore-btn:hover {
+      opacity: 1;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #CBD5E1;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .hud-btn:hover {
+      color: #FFFFFF;
+      background: rgba(69, 200, 255, 0.14);
+      border-color: rgba(69, 200, 255, 0.3);
+    }
+    .hud-btn.active {
+      color: #45C8FF;
+      background: rgba(0, 184, 240, 0.18);
+      border-color: rgba(69, 200, 255, 0.4);
+    }
+
+    /* ==========================================================================
+       7. 打印与导出静态PDF样式支持
+       ========================================================================== */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      body, #app-viewport {
+        height: auto !important;
+        overflow: visible !important;
+        background: #080D18 !important;
+        display: block !important;
+      }
+      #presentation-stage {
+        max-width: none !important;
+        max-height: none !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        height: 100vh !important;
+        min-height: 700px;
+      }
+      .anim-item { opacity: 1 !important; transform: none !important; }
+      #hud-bottom, #hud-top, #speaker-drawer, #catalog-modal, #lightbox-modal, #pending-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-viewport">
+  <div class="optical-grid-bg"></div>
+
+  <main id="presentation-stage" aria-label="灵鉴智能科技交互式产品演示">
+
+    <!-- 顶部进度条与右上角品牌徽标 -->
+    <div id="hud-top">
+      <div id="progress-track"><div id="progress-bar"></div></div>
+      <div id="hud-top-badge" class="flex items-center justify-between px-6 py-3">
+        <div class="flex items-center gap-2.5 pointer-events-auto cursor-pointer" onclick="goToSlide(0)" title="返回首页 P01">
+          <!-- 灵鉴智能 LJ 矢量Logo -->
+          <svg width="28" height="24" viewBox="0 0 120 100" fill="none">
+            <defs>
+              <linearGradient id="ljGradTop" x1="0" y1="0" x2="120" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0052D4"/>
+                <stop offset="55%" stop-color="#00B8F0"/>
+                <stop offset="100%" stop-color="#45C8FF"/>
+              </linearGradient>
+            </defs>
+            <path d="M22 14 H42 L34 62 H56 L52 76 H12 Z" fill="url(#ljGradTop)"/>
+            <path d="M68 24 H86 L74 78 C71 90 61 95 48 93 L51 80 C57 81 60 79 62 72 Z" fill="url(#ljGradTop)"/>
+            <circle cx="52" cy="48" r="7" fill="#45C8FF"/>
+            <path d="M12 64 C28 84 82 76 96 42 C102 28 86 24 68 32" stroke="#45C8FF" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <rect x="82" y="6" width="8" height="8" rx="1.5" fill="#45C8FF"/>
+            <rect x="94" y="10" width="6" height="6" rx="1" fill="#00B8F0"/>
+            <rect x="88" y="18" width="6" height="6" rx="1" fill="#50B848"/>
+          </svg>
+          <span class="text-xs font-semibold tracking-wider text-slate-300">灵鉴智能科技 · LINGJIAN INTELLIGENT</span>
+        </div>
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button onclick="openPendingModal()" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 hover:bg-amber-500/20 transition cursor-pointer">
+            口径与待确认清单
+          </button>
+          <span id="slide-counter" class="text-xs font-mono text-sky-400 bg-slate-900/80 border border-sky-400/25 px-2.5 py-1 rounded-full">01 / 15</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         P01｜震撼开场
+         ======================================================================== -->
+    <section class="slide active" data-slide="0" data-title="P01 震撼开场">
+      <div class="relative flex-1 flex flex-col justify-center items-center text-center my-auto py-4">
+        <!-- 电影级工业光学开场 Canvas -->
+        <div class="relative w-full max-w-4xl h-[260px] md:h-[310px] mb-4 rounded-2xl overflow-hidden border border-sky-400/15 bg-slate-950/70">
+          <canvas id="canvas-p01" class="w-full h-full block"></canvas>
+          <div class="absolute bottom-3 left-4 flex items-center gap-2 text-[11px] text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            <span>OPTICAL SCAN &amp; AI FEATURE CONVERGENCE · 光学扫描与视觉汇聚示意</span>
+          </div>
+          <button onclick="replayP01()" class="absolute bottom-2.5 right-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 border border-sky-400/30 text-sky-300 hover:bg-sky-500/20 cursor-pointer">
+            重播开场光束
+          </button>
+        </div>
+
+        <div class="anim-item delay-1 mb-2">
+          <span class="tag-pill">工业机器视觉 · AI智能检测 · 精密影像测量</span>
+        </div>
+        <h1 class="anim-item delay-2 text-4xl md:text-6xl font-bold tracking-tight text-white mt-2 mb-4">
+          让每一件产品，<span class="text-sky-400">更值得信赖。</span>
+        </h1>
+        <p class="anim-item delay-3 text-base md:text-lg text-slate-300 max-w-2xl leading-relaxed">
+          以工业光学成像为核心，融合AI深度学习、规则算法、精密计量与自动化集成，<br class="hidden md:inline" />
+          为制造业打造可验证、可追溯的智能质量防线。
+        </p>
+
+        <div class="anim-item delay-4 mt-7 flex flex-wrap items-center justify-center gap-4">
+          <button onclick="nextSlide()" class="px-7 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20 cursor-pointer">
+            开启产品演示 →
+          </button>
+          <button onclick="openCatalogModal()" class="px-6 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-sky-400/25 text-slate-200 font-medium text-sm transition cursor-pointer">
+            浏览产品目录 (15章)
+          </button>
+        </div>
+      </div>
+
+      <div class="anim-item delay-5 flex flex-wrap items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+        <span>灵鉴智能科技（江阴）有限公司 · LINGJIAN INTELLIGENT TECHNOLOGY (JIANGYIN) CO., LTD.</span>
+        <span>建议操作：方向键 / 空格翻页 · H 纯演示模式 · N 讲解备注</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P02｜制造业正在面对的质量挑战
+         ======================================================================== -->
+    <section class="slide" data-slide="1" data-title="P02 行业质量挑战">
+      <div class="pt-6">
+        <div class="slide-kicker anim-item">02 / INDUSTRY PAIN POINTS</div>
+        <h2 class="slide-title anim-item delay-1">传统质检，正在成为制造效率的瓶颈。</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-3 items-stretch">
+        <!-- 左侧：四类客户痛点逐项呈现 -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="tech-card p-5 anim-item delay-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono text-sky-400">PAIN 01</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 text-sm">👁</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">人工检测局限</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">长时间目检易产生视觉疲劳，微小划痕、裂纹与暗场毛刺受个人经验影响大，容易出现漏检流出。</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-rose-300">偶发缺陷难以及时拦截</div>
+          </div>
+
+          <div class="tech-card p-5 anim-item delay-2 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono text-sky-400">PAIN 02</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-sm">⚖</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">质量判定波动</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">不同班次、不同质检员对缺陷边界尺度理解不一，检验标准难以保持长期一致性与客观量化。</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-amber-300">返工与客诉风险被动增加</div>
+          </div>
+
+          <div class="tech-card p-5 anim-item delay-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono text-sky-400">PAIN 03</span>
+                <span class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 text-sm">⏱</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">生产效率受阻</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">人工抽检覆盖不足，全检又需要大量驻线人力；传统逐项卡尺/影像测量找正繁琐，难匹配产线节拍。</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-sky-300">等待与复检拉低整线节拍</div>
+          </div>
+
+          <div class="tech-card p-5 anim-item delay-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono text-sky-400">PAIN 04</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm">📊</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">质量数据缺失</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">纸质记录或分散表格难以关联具体批次、模具与工艺参数，出现质量争议时无法快速追溯分析。</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-emerald-300">工艺改善缺少数字化依据</div>
+          </div>
+        </div>
+
+        <!-- 右侧：动态对比可视化（人工目检 vs AI机器视觉缺陷放大） -->
+        <div class="lg:col-span-5 tech-card p-5 anim-item delay-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-semibold text-white">检出过程动态对比示意</span>
+            <span class="tag-pill tag-demo text-[11px]">原理对比示意</span>
+          </div>
+          <div class="relative flex-1 min-h-[240px] rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+            <canvas id="canvas-p02" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
+            <div class="p-2.5 rounded-lg bg-rose-950/30 border border-rose-500/20">
+              <div class="text-rose-300 font-semibold mb-0.5">传统人眼 / 抽检</div>
+              <div class="text-slate-400">疲劳漏检 · 尺度波动 · 无图像留档</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-500/20">
+              <div class="text-emerald-300 font-semibold mb-0.5">灵鉴光学 + AI全检</div>
+              <div class="text-slate-400">微米级光学放大 · 标准固化 · 全量追溯</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between items-center pt-2 border-t border-slate-800/70">
+        <span>制造业质检正从“依赖人工经验”走向“稳定可靠的智能全检”</span>
+        <span>灵鉴智能科技 · 智造服务</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P03｜灵鉴智能提供什么（六大核心能力生态图）
+         ======================================================================== -->
+    <section class="slide" data-slide="2" data-title="P03 六大核心能力">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="slide-kicker anim-item">03 / CORE CAPABILITIES ECOSYSTEM</div>
+          <h2 class="slide-title anim-item delay-1">从看见缺陷，到理解质量。</h2>
+        </div>
+        <div class="anim-item delay-2 text-xs text-slate-300 max-w-md text-right">
+          具备从<strong class="text-sky-400">硬件选型、软件算法开发、自动化集成到现场交付</strong>的全流程工程落地能力。
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 my-auto py-2 items-center">
+        <!-- 交互式技术生态图 -->
+        <div class="lg:col-span-8 relative h-[340px] md:h-[400px] tech-card p-3 anim-item delay-2 overflow-hidden">
+          <svg id="svg-ecosystem" viewBox="0 0 800 420" class="w-full h-full">
+            <!-- 动态连接线 -->
+            <g stroke="rgba(69,200,255,0.28)" stroke-width="2" fill="none">
+              <line x1="400" y1="210" x2="180" y2="85" class="flow-line"/>
+              <line x1="400" y1="210" x2="620" y2="85" class="flow-line"/>
+              <line x1="400" y1="210" x2="120" y2="210" class="flow-line"/>
+              <line x1="400" y1="210" x2="680" y2="210" class="flow-line"/>
+              <line x1="400" y1="210" x2="180" y2="335" class="flow-line"/>
+              <line x1="400" y1="210" x2="620" y2="335" class="flow-line"/>
+            </g>
+            <!-- 中心核心环 -->
+            <circle cx="400" cy="210" r="95" fill="rgba(0,184,240,0.06)" stroke="rgba(69,200,255,0.25)" stroke-dasharray="4 6"/>
+            <circle cx="400" cy="210" r="74" fill="#0D1726" stroke="#00B8F0" stroke-width="2"/>
+            <text x="400" y="198" text-anchor="middle" fill="#45C8FF" font-size="13" font-weight="600">LINGJIAN</text>
+            <text x="400" y="218" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">工业智能</text>
+            <text x="400" y="238" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">质检系统</text>
+
+            <!-- 六大能力节点（可点击高亮） -->
+            <g class="eco-node cursor-pointer" onclick="selectCapability(0)" transform="translate(180,85)">
+              <rect x="-110" y="-34" width="220" height="68" rx="12" fill="#101D30" stroke="#45C8FF" stroke-width="1.5"/>
+              <text x="0" y="-5" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">01 工业光学成像</text>
+              <text x="0" y="17" text-anchor="middle" fill="#94A3B8" font-size="11">相机 · 双远心镜头 · 组合照明</text>
+            </g>
+            <g class="eco-node cursor-pointer" onclick="selectCapability(1)" transform="translate(620,85)">
+              <rect x="-110" y="-34" width="220" height="68" rx="12" fill="#101D30" stroke="rgba(69,200,255,0.4)" stroke-width="1.5"/>
+              <text x="0" y="-5" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">02 AI深度学习</text>
+              <text x="0" y="17" text-anchor="middle" fill="#94A3B8" font-size="11">DeepTrain · 复杂缺陷识别与分割</text>
+            </g>
+            <g class="eco-node cursor-pointer" onclick="selectCapability(2)" transform="translate(120,210)">
+              <rect x="-105" y="-34" width="210" height="68" rx="12" fill="#101D30" stroke="rgba(69,200,255,0.4)" stroke-width="1.5"/>
+              <text x="0" y="-5" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">03 传统视觉规则算法</text>
+              <text x="0" y="17" text-anchor="middle" fill="#94A3B8" font-size="11">自研CVision · 亚像素/Blob/模板匹配</text>
+            </g>
+            <g class="eco-node cursor-pointer" onclick="selectCapability(3)" transform="translate(680,210)">
+              <rect x="-105" y="-34" width="210" height="68" rx="12" fill="#101D30" stroke="rgba(69,200,255,0.4)" stroke-width="1.5"/>
+              <text x="0" y="-5" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">04 2D/3D精密测量</text>
+              <text x="0" y="17" text-anchor="middle" fill="#94A3B8" font-size="11">闪测 · 龙门影像 · 3D激光点云</text>
+            </g>
+            <g class="eco-node cursor-pointer" onclick="selectCapability(4)" transform="translate(180,335)">
+              <rect x="-110" y="-34" width="220" height="68" rx="12" fill="#101D30" stroke="rgba(69,200,255,0.4)" stroke-width="1.5"/>
+              <text x="0" y="-5" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">05 自动化设备集成</text>
+              <text x="0" y="17" text-anchor="middle" fill="#94A3B8" font-size="11">上料/转盘/机械手/剔除联动</text>
+            </g>
+            <g class="eco-node cursor-pointer" onclick="selectCapability(5)" transform="translate(620,335)">
+              <rect x="-110" y="-34" width="220" height="68" rx="12" fill="#101D30" stroke="rgba(80,184,72,0.5)" stroke-width="1.5"/>
+              <text x="0" y="-5" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">06 质量数据管理</text>
+              <text x="0" y="17" text-anchor="middle" fill="#94A3B8" font-size="11">SPC统计 · 批次追溯 · 接口对接</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右侧：能力详情卡片（点击节点切换） -->
+        <div class="lg:col-span-4 tech-card p-6 anim-item delay-3 flex flex-col justify-between min-h-[340px]">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span id="cap-badge" class="tag-pill">CAPABILITY 01</span>
+              <span class="text-[11px] text-slate-400">点击左侧节点查看</span>
+            </div>
+            <h3 id="cap-title" class="text-2xl font-bold text-white mb-3">工业光学成像</h3>
+            <p id="cap-desc" class="text-sm text-slate-300 leading-relaxed mb-4">
+              根据检测对象材质、反光特性、精度与节拍，协同配置海康机器人、Basler、Allied Vision、Teledyne等工业相机、双远心镜头与定制组合照明方案，确保源头成像清晰稳定。
+            </p>
+            <div id="cap-points" class="space-y-2 text-xs text-slate-300">
+              <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">• 协同配置2D相机、3D激光轮廓仪与结构光</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">• 平行轮廓光、环形光、三色AOI及同轴光定制</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">• 解决曲率形变、反光干扰与低对比度难题</div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-sky-400">
+            覆盖行业：金属零部件 · 3C · 半导体 · 汽车 · 橡胶与复合材料
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>技术生态：硬件选型 × 软件算法 × 自动化整机 × 数据资产</span>
+        <span>点击生态图任意节点可切换能力解析</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P04｜完整产品矩阵（展厅式卡片，点击跳转对应详情页）
+         ======================================================================== -->
+    <section class="slide" data-slide="3" data-title="P04 完整产品矩阵">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="slide-kicker anim-item">04 / PRODUCT &amp; SOLUTION MATRIX</div>
+          <h2 class="slide-title anim-item delay-1">从单机测量，到产线智能全检。</h2>
+        </div>
+        <span class="tag-pill anim-item delay-2">点击任意产品卡片可直达对应详情章节</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-auto py-3">
+        <!-- 01 精密测量设备 -->
+        <div class="tech-card p-5 anim-item delay-1 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-sky-400 mb-1">01 / PRECISION METROLOGY</div>
+            <h3 class="text-lg font-bold text-white mb-3">精密测量设备</h3>
+            <div class="space-y-2.5">
+              <button onclick="goToSlide(4)" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-700/70 hover:border-sky-400/50 transition cursor-pointer group">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white group-hover:text-sky-300">一键式闪测仪</span>
+                  <span class="text-xs text-sky-400">P05 →</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">LJ-FMD-100 / SC-100* · Ø100mm双远心</div>
+              </button>
+              <button onclick="goToSlide(5)" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-700/70 hover:border-sky-400/50 transition cursor-pointer group">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white group-hover:text-sky-300">龙门式影像测量仪</span>
+                  <span class="text-xs text-sky-400">P06 →</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">LJ-GMD-6050 / KD6050* · 500×600mm行程</div>
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">适合样件验证、实验室质检与大尺寸CNC测绘</div>
+        </div>
+
+        <!-- 02 自动化视觉检测设备 -->
+        <div class="tech-card p-5 anim-item delay-2 flex flex-col justify-between border-sky-400/35">
+          <div>
+            <div class="text-xs font-mono text-sky-400 mb-1">02 / AUTOMATED AOI</div>
+            <h3 class="text-lg font-bold text-white mb-3">自动化视觉检测设备</h3>
+            <button onclick="goToSlide(6)" class="w-full text-left p-3.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/35 transition cursor-pointer group">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="font-semibold text-sm text-white group-hover:text-sky-300">高性能密封件全自动视觉检测系统</span>
+                <span class="text-xs text-sky-400">P07 →</span>
+              </div>
+              <div class="text-[11px] text-slate-300 leading-relaxed">
+                型号：LJZN-MVJC-020<br/>
+                面向橡胶O型圈、密封垫及异形件，集成自动上料、双玻璃盘转盘输送、多角度AI/尺寸检测与四通道分选。
+              </div>
+            </button>
+            <button onclick="goToSlide(7)" class="mt-2.5 w-full text-left p-2.5 rounded-xl bg-slate-900/80 hover:bg-emerald-500/15 border border-slate-700/70 hover:border-emerald-400/40 transition cursor-pointer flex justify-between items-center">
+              <span class="text-xs font-medium text-emerald-300">▶ 进入产线全流程动态演示</span>
+              <span class="text-xs text-emerald-400">P08 →</span>
+            </button>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">面向24小时连续在线全检与分选</div>
+        </div>
+
+        <!-- 03 工业视觉软件 -->
+        <div class="tech-card p-5 anim-item delay-3 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-sky-400 mb-1">03 / INDUSTRIAL SOFTWARE</div>
+            <h3 class="text-lg font-bold text-white mb-3">工业视觉软件</h3>
+            <div class="space-y-2.5">
+              <button onclick="goToSlide(8)" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-700/70 hover:border-sky-400/50 transition cursor-pointer group">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white group-hover:text-sky-300">DeepTrain Platform</span>
+                  <span class="text-xs text-sky-400">P09 →</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">自研AI深度训练与部署平台（外观/装配/字符）</div>
+              </button>
+              <button onclick="goToSlide(9)" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-700/70 hover:border-sky-400/50 transition cursor-pointer group">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white group-hover:text-sky-300">一键式测量软件</span>
+                  <span class="text-xs text-sky-400">P10 →</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">几何特征提取、公差判定、SPC及CSV追溯</div>
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-amber-300/90">* 两套软件按需独立部署或依项目协同</div>
+        </div>
+
+        <!-- 04 行业定制解决方案 -->
+        <div class="tech-card p-5 anim-item delay-4 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-sky-400 mb-1">04 / CUSTOM SOLUTIONS</div>
+            <h3 class="text-lg font-bold text-white mb-3">行业定制解决方案</h3>
+            <div class="space-y-2">
+              <button onclick="goToCase(1)" class="w-full text-left px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 text-xs text-slate-200 flex justify-between cursor-pointer">
+                <span>• 齿轮表面缺陷检测（机械手多拍）</span><span class="text-sky-400">P12</span>
+              </button>
+              <button onclick="goToCase(2)" class="w-full text-left px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 text-xs text-slate-200 flex justify-between cursor-pointer">
+                <span>• 汽车零部件检测（螺栓涂胶）</span><span class="text-sky-400">P12</span>
+              </button>
+              <button onclick="goToCase(3)" class="w-full text-left px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 text-xs text-slate-200 flex justify-between cursor-pointer">
+                <span>• PCBA焊点检测（三色AOI）</span><span class="text-sky-400">P12</span>
+              </button>
+              <button onclick="goToCase(4)" class="w-full text-left px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 text-xs text-slate-200 flex justify-between cursor-pointer">
+                <span>• 3C零部件识别筛选</span><span class="text-sky-400">P12</span>
+              </button>
+              <button onclick="goToSlide(10)" class="w-full text-left px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 text-xs text-slate-200 flex justify-between cursor-pointer">
+                <span>• 3D视觉线激光点云检测</span><span class="text-sky-400">P11</span>
+              </button>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-[11px] text-slate-400">围绕具体工件、节拍与现场工况定制</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>* 注：LJ-FMD-100/SC-100、LJ-GMD-6050/KD6050 存在跨页命名差异，已列入待确认清单</span>
+        <span>灵鉴智能科技 · 产品矩阵</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P05｜一键式闪测仪 (LJ-FMD-100 / SC-100)
+         ======================================================================== -->
+    <section class="slide" data-slide="4" data-title="P05 一键式闪测仪">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">05 / INSTANT VISION MEASURING SYSTEM · 型号 LJ-FMD-100（内页标 SC-100*）</div>
+          <h2 class="slide-title anim-item delay-1">复杂尺寸，一键测量。</h2>
+        </div>
+        <div class="flex items-center gap-2 anim-item delay-2">
+          <button onclick="triggerFlashMeasure()" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            ▶ 触发一键闪测演示
+          </button>
+          <span class="tag-pill tag-demo text-[11px]">动态测量与外观示意</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-2 items-stretch">
+        <!-- 左侧：设备外观矢量示意 + 核心参数 -->
+        <div class="lg:col-span-4 tech-card p-4 anim-item delay-2 flex flex-col justify-between">
+          <div class="flex items-center gap-4">
+            <!-- 忠实还原PDF立式双远心闪测仪外观轮廓 -->
+            <div class="w-28 h-40 shrink-0 rounded-xl bg-slate-900/90 border border-slate-700/60 flex flex-col items-center justify-center p-2 relative">
+              <svg viewBox="0 0 110 160" class="w-full h-full">
+                <!-- 底座 -->
+                <path d="M20 120 L90 120 L95 145 L15 145 Z" fill="#E2E8F0"/>
+                <rect x="15" y="145" width="80" height="6" rx="2" fill="#1E293B"/>
+                <circle cx="55" cy="133" r="4" fill="#00B8F0"/>
+                <!-- 背板与载物台 -->
+                <rect x="28" y="65" width="54" height="55" fill="#0F172A"/>
+                <rect x="30" y="92" width="50" height="26" rx="2" fill="#1E293B" stroke="#334155"/>
+                <ellipse cx="55" cy="92" rx="18" ry="4" fill="#38BDF8" opacity="0.5"/>
+                <!-- 上光学头 -->
+                <path d="M18 12 Q18 6 24 6 H86 Q92 6 92 12 V66 Q92 72 86 72 H24 Q18 72 18 66 Z" fill="#F1F5F9"/>
+                <!-- 蓝绿品牌饰条 -->
+                <rect x="46" y="22" width="6" height="32" rx="2" fill="#50B848" opacity="0.8"/>
+                <rect x="52" y="22" width="6" height="32" fill="#1D4ED8"/>
+                <rect x="58" y="22" width="6" height="32" rx="2" fill="#50B848" opacity="0.8"/>
+              </svg>
+              <span class="text-[9px] text-slate-400">外观示意(待补实拍)</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="font-bold text-white text-sm">产品价值</div>
+              <p class="text-slate-300 leading-relaxed">减少重复找正与逐项操作，工件在有效视野内任意摆放即可自动识别并输出报表。</p>
+              <div class="text-sky-400 pt-1">20:1 亚像素边缘 + 最小二乘回归</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">测量范围</div>
+              <div class="text-sm font-bold text-white mt-0.5">直径 100 mm</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">测量精度表达式</div>
+              <div class="text-sm font-bold text-sky-400 mt-0.5">(2.5 + L/50) μm</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">配置相机</div>
+              <div class="text-sm font-bold text-white mt-0.5">2000万像素数字相机</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">平台升降行程</div>
+              <div class="text-sm font-bold text-white mt-0.5">50 mm</div>
+            </div>
+          </div>
+          <div class="mt-2 text-[11px] text-slate-400">
+            光学照明：双远心大视野镜头 · 平行轮廓光 + 表面环形光（可选同轴光）
+          </div>
+        </div>
+
+        <!-- 右侧：Canvas 一键式双远心大视野动态闪测交互 -->
+        <div class="lg:col-span-8 tech-card p-4 anim-item delay-3 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-200">大视野多工件自动定位与几何测量动画（Ø100 mm 视野示意）</span>
+            <span id="flash-status" class="text-xs font-mono text-emerald-400">完成批量测量 · 3件同步判定</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1">
+            <div class="md:col-span-8 relative rounded-xl bg-slate-950 border border-slate-800 overflow-hidden min-h-[250px]">
+              <canvas id="canvas-p05" class="w-full h-full block"></canvas>
+            </div>
+            <div class="md:col-span-4 flex flex-col justify-between bg-slate-900/70 rounded-xl border border-slate-800 p-3 text-xs">
+              <div>
+                <div class="font-semibold text-sky-400 mb-2">实时测量清单（演示值）</div>
+                <div id="flash-results-list" class="space-y-1.5 font-mono text-[11px]"></div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                支持特征：线/圆/圆弧/顶点/轮廓/R角<br/>
+                导出：Excel / Word / SPC趋势图
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>* 注：手册封面标注 LJ-FMD-100，内页标注 SC-100，正式展示型号需确认</span>
+        <span>适合小型零件及同类工件批量快速检验</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P06｜龙门式影像测量仪 (LJ-GMD-6050 / KD6050)
+         ======================================================================== -->
+    <section class="slide" data-slide="5" data-title="P06 龙门式影像测量仪">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">06 / GANTRY CNC VISION MEASURING · 型号 LJ-GMD-6050（内页标 KD6050*）</div>
+          <h2 class="slide-title anim-item delay-1">大尺寸工件，也能实现精密测量。</h2>
+        </div>
+        <div class="flex items-center gap-2 anim-item delay-2">
+          <button onclick="toggleGantryAnim()" id="btn-gantry-toggle" class="px-4 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold hover:bg-sky-500/30 cursor-pointer">
+            暂停 / 继续 CNC 路径
+          </button>
+          <span class="tag-pill tag-demo text-[11px]">原理与运动路径示意</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-2 items-stretch">
+        <!-- 左侧：2.5D/SVG 龙门结构与三轴CNC动画 -->
+        <div class="lg:col-span-7 tech-card p-4 anim-item delay-2 flex flex-col">
+          <div class="flex justify-between items-center mb-2 text-xs">
+            <span class="text-slate-200 font-semibold">移动桥式花岗岩结构 · 四轴CNC路径原理示意（非实拍外观）</span>
+            <span id="gantry-coords" class="font-mono text-sky-400">X: 124.50  Y: 280.10  Z: 45.00 mm</span>
+          </div>
+          <div class="relative flex-1 min-h-[260px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="canvas-p06" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-3 text-[11px] text-slate-400">
+            <span class="tag-pill text-[11px]">移动桥式花岗岩结构</span>
+            <span class="tag-pill text-[11px]">全闭环伺服控制</span>
+            <span class="tag-pill text-[11px]">自动寻边 · 自动对焦</span>
+            <span class="tag-pill text-[11px]">5环8区256级可编程照明</span>
+          </div>
+        </div>
+
+        <!-- 右侧：核心技术参数与选配声明 -->
+        <div class="lg:col-span-5 tech-card p-5 anim-item delay-3 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white mb-3">核心技术规格（依据产品手册）</h3>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-2 border-b border-slate-800">
+                <span class="text-slate-400">测量行程 (X × Y × Z)</span>
+                <span class="font-mono font-bold text-white">500 × 600 × 200 mm</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-800">
+                <span class="text-slate-400">XY 测量精度</span>
+                <span class="font-mono font-bold text-sky-400">E2XY = (3 + L/200) μm</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-800">
+                <span class="text-slate-400">光栅尺分辨率</span>
+                <span class="font-mono font-bold text-white">0.5 μm</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-800">
+                <span class="text-slate-400">运行速度</span>
+                <span class="font-mono font-bold text-white">XY 500 mm/s · Z 200 mm/s</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-800">
+                <span class="text-slate-400">相机与镜头</span>
+                <span class="text-slate-200">130万像素数字相机 · 6.5:1变倍镜头</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-800">
+                <span class="text-slate-400">外形尺寸与重量</span>
+                <span class="text-slate-200">1425 × 1100 × 1800 mm · 约1300 kg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed">
+            <strong>选配说明：</strong>接触式测头与激光测头模组为<strong>可选配置</strong>；激光测点、扫描、测高、平面度与曲面扫描功能需结合所选模组及项目方案确认。
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>* 注：手册封面标注 LJ-GMD-6050，内页标注 KD6050，正式展示型号需确认</span>
+        <span>支持鼠标与专用手柄编程及SPC数据管制分析</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P07｜密封件全自动视觉检测系统 (LJZN-MVJC-020)
+         ======================================================================== -->
+    <section class="slide" data-slide="6" data-title="P07 密封件全自动视觉检测系统">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">07 / FLAGSHIP SYSTEM · 型号 LJZN-MVJC-020</div>
+          <h2 class="slide-title anim-item delay-1">从人工筛选，到自动化智能全检。</h2>
+        </div>
+        <button onclick="goToSlide(7)" class="anim-item delay-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/30 cursor-pointer">
+          观看检测过程动态演示 P08 →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-2 items-stretch">
+        <!-- 左侧：整机结构与玻璃转盘核心工位示意 -->
+        <div class="lg:col-span-5 tech-card p-5 anim-item delay-2 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-sm font-bold text-white">LJZN-MVJC-020 整机与核心工位</span>
+              <span class="text-[11px] text-amber-300">外观示意(待替换实拍图)</span>
+            </div>
+            <!-- 忠实还原PDF工业铝型材双门机柜+三色信号灯+玻璃转盘 -->
+            <div class="h-44 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-around p-3">
+              <svg viewBox="0 0 180 150" class="h-full">
+                <!-- 三色塔灯 -->
+                <rect x="116" y="6" width="8" height="18" rx="2" fill="#334155"/>
+                <rect x="116" y="6" width="8" height="6" fill="#EF4444"/>
+                <rect x="116" y="12" width="8" height="6" fill="#50B848"/>
+                <!-- 机柜主体 -->
+                <rect x="28" y="24" width="108" height="108" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+                <!-- 蓝色腰线 -->
+                <rect x="28" y="78" width="108" height="6" fill="#1D4ED8"/>
+                <!-- 黑色观察窗 -->
+                <rect x="38" y="34" width="28" height="36" rx="3" fill="#0F172A"/>
+                <rect x="74" y="34" width="28" height="36" rx="3" fill="#0F172A"/>
+                <rect x="112" y="34" width="18" height="36" rx="2" fill="#0F172A"/>
+                <!-- 下检修门与标识 -->
+                <rect x="38" y="92" width="44" height="34" fill="#E2E8F0" stroke="#94A3B8"/>
+                <polygon points="56,103 62,113 50,113" fill="#FACC15" stroke="#0F172A"/>
+                <rect x="136" y="132" width="12" height="5" fill="#475569"/>
+                <rect x="24" y="132" width="12" height="5" fill="#475569"/>
+              </svg>
+              <div class="text-xs space-y-2 max-w-[170px]">
+                <div class="text-sky-400 font-semibold">适用对象</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">橡胶O型圈</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">密封垫</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">汽车橡胶件</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">部分异形件</span>
+                </div>
+                <div class="text-[11px] text-slate-400 pt-1">
+                  采用对称式双玻璃盘结构，A/B面一致检测环境，便于清洁与快速换型。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-slate-400 text-[11px]">相机配置</div>
+              <div class="text-white font-semibold mt-0.5">9套 500万高分辨相机*</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-slate-400 text-[11px]">外形尺寸 / 重量</div>
+              <div class="text-white font-semibold mt-0.5">1200×1200×800 / 800kg</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-slate-400 text-[11px]">参考检出能力</div>
+              <div class="text-emerald-400 font-bold mt-0.5">99%* <span class="text-[10px] font-normal text-slate-400">(样件协议确认)</span></div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-slate-400 text-[11px]">参考尺寸能力</div>
+              <div class="text-sky-400 font-bold mt-0.5">±0.03 mm* <span class="text-[10px] font-normal text-slate-400">(样件确认)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：七大核心功能 + 多工位检测图交互切换 -->
+        <div class="lg:col-span-7 tech-card p-5 anim-item delay-3 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base font-bold text-white">多角度工位检测示意（点击切换视角）</h3>
+              <div class="flex gap-1.5" id="seal-view-tabs">
+                <button onclick="selectSealView(0)" class="seal-tab px-2.5 py-1 rounded-md text-xs bg-sky-500 text-slate-950 font-semibold cursor-pointer">上表面</button>
+                <button onclick="selectSealView(1)" class="seal-tab px-2.5 py-1 rounded-md text-xs bg-slate-800 text-slate-300 cursor-pointer">下表面</button>
+                <button onclick="selectSealView(2)" class="seal-tab px-2.5 py-1 rounded-md text-xs bg-slate-800 text-slate-300 cursor-pointer">内轮廓</button>
+                <button onclick="selectSealView(3)" class="seal-tab px-2.5 py-1 rounded-md text-xs bg-slate-800 text-slate-300 cursor-pointer">外轮廓</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-950/90 rounded-xl border border-slate-800 p-4">
+              <div class="md:col-span-6 h-40 flex items-center justify-center">
+                <canvas id="canvas-p07" class="w-full h-full block"></canvas>
+              </div>
+              <div class="md:col-span-6 space-y-2 text-xs">
+                <div id="seal-view-title" class="text-sm font-bold text-sky-400">上表面工位：几何尺寸与表面瑕疵</div>
+                <div id="seal-view-metrics" class="font-mono text-[11px] p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-emerald-300">
+                  内径: 6.5307 mm · 外径: 14.8254 mm<br/>
+                  同心度: 0.0732 · 表面异常框: NG
+                </div>
+                <p id="seal-view-desc" class="text-slate-300 leading-relaxed">
+                  校正曲面光学形变，同步完成内径、外径、同心度测量及飞边、缺胶、裂纹、气孔识别。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="text-xs font-semibold text-slate-200 mb-2">标准化全流程七大核心能力</div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center text-[11px]">
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">自动上料</div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">工件输送</div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">多角采集</div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-sky-300">AI缺陷识别</div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-sky-300">尺寸检测</div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-emerald-300">自动分选</div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-emerald-300">批次管理</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>* 注：99%检出与±0.03mm能力最终须通过客户样件测试与验收协议确认；检测覆盖依据实际工位及工件姿态确定，不承诺360°无死角。</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P08｜密封件检测过程动态演示（核心交互亮点页）
+         ======================================================================== -->
+    <section class="slide" data-slide="7" data-title="P08 密封件检测动态演示">
+      <div class="pt-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">08 / INTERACTIVE AUTOMATED INSPECTION PIPELINE</div>
+          <h2 class="slide-title anim-item delay-1">每一道工序，都服务于可靠的质量判定。</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 anim-item delay-2">
+          <button onclick="toggleLineSim()" id="btn-line-play" class="px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">
+            ⏸ 暂停仿真
+          </button>
+          <button onclick="injectDefectPart()" class="px-3.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 font-semibold text-xs hover:bg-rose-500/30 cursor-pointer">
+            + 注入缺陷工件
+          </button>
+          <button onclick="resetLineSim()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs hover:bg-slate-700 cursor-pointer">
+            重置计数
+          </button>
+          <span class="tag-pill tag-demo text-[11px]">演示模拟数据</span>
+        </div>
+      </div>
+
+      <!-- 8步工序流程指示条 -->
+      <div class="grid grid-cols-4 md:grid-cols-8 gap-1.5 my-2 anim-item delay-2 text-[11px] text-center">
+        <div class="p-1.5 rounded-md bg-slate-900 border border-sky-400/25 text-slate-200">1.自动供料</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-sky-400/25 text-slate-200">2.工件整列</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-sky-400/25 text-slate-200">3.转盘输送</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-sky-400/40 text-sky-300">4.多角采集</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-sky-400/40 text-sky-300">5.AI/规则分析</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-emerald-400/30 text-emerald-300">6.OK/NG判定</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-emerald-400/30 text-emerald-300">7.自动分选</div>
+        <div class="p-1.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300">8.数据记录</div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0 py-1">
+        <!-- 主动画画布：振动盘 -> 玻璃转盘 -> 相机触发 -> 四通道分选 -->
+        <div class="lg:col-span-8 tech-card p-3 flex flex-col">
+          <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1.5 px-1">
+            <span>全自动旋转玻璃盘检测与气动分选仿真（注：工位布局为原理示意）</span>
+            <span id="line-last-event" class="font-mono text-sky-400">正在连续采集...</span>
+          </div>
+          <div class="relative flex-1 min-h-[240px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="canvas-p08" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- 右侧：放大检测视角 + 实时同步统计面板 -->
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <!-- 放大检测四视角窗口 -->
+          <div class="tech-card p-3">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-white">当前工位放大成像与AI标记</span>
+              <span id="zoom-verdict" class="tag-pill tag-ok text-[10px]">OK 合格</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div class="p-1.5 rounded bg-slate-950 border border-slate-800">
+                <div class="text-[10px] text-slate-400 mb-1">上表面</div>
+                <svg viewBox="0 0 40 40" class="w-8 h-8 mx-auto"><circle cx="20" cy="20" r="14" stroke="#64748B" stroke-width="5" fill="none"/><circle id="z-top-box" cx="27" cy="14" r="4" stroke="#EF4444" stroke-width="1.5" fill="none" opacity="0"/></svg>
+              </div>
+              <div class="p-1.5 rounded bg-slate-950 border border-slate-800">
+                <div class="text-[10px] text-slate-400 mb-1">下表面</div>
+                <svg viewBox="0 0 40 40" class="w-8 h-8 mx-auto"><circle cx="20" cy="20" r="14" stroke="#475569" stroke-width="5" fill="none"/><circle cx="20" cy="20" r="14" stroke="#50B848" stroke-width="1" stroke-dasharray="3 2" fill="none"/></svg>
+              </div>
+              <div class="p-1.5 rounded bg-slate-950 border border-slate-800">
+                <div class="text-[10px] text-slate-400 mb-1">内轮廓</div>
+                <svg viewBox="0 0 40 40" class="w-8 h-8 mx-auto"><circle cx="20" cy="20" r="10" stroke="#45C8FF" stroke-width="1.5" fill="none"/><line x1="10" y1="20" x2="30" y2="20" stroke="#50B848" stroke-width="1"/></svg>
+              </div>
+              <div class="p-1.5 rounded bg-slate-950 border border-slate-800">
+                <div class="text-[10px] text-slate-400 mb-1">外轮廓</div>
+                <svg viewBox="0 0 40 40" class="w-8 h-8 mx-auto"><circle cx="20" cy="20" r="15" stroke="#45C8FF" stroke-width="1.5" fill="none"/><rect id="z-out-box" x="28" y="16" width="8" height="8" stroke="#EF4444" stroke-width="1.5" fill="none" opacity="0"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 实时同步统计面板 -->
+          <div class="tech-card p-3.5 flex-1 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-white">分选通道实时计数（演示数据）</span>
+              <span id="sim-yield" class="font-mono text-sm font-bold text-emerald-400">良率 96.0%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+                <div class="text-[10px] text-slate-400">累计检测总数</div>
+                <div id="cnt-total" class="text-lg font-mono font-bold text-white">0</div>
+              </div>
+              <div class="p-2 rounded-lg bg-emerald-950/30 border border-emerald-500/30">
+                <div class="text-[10px] text-emerald-300">OK 合格品通道</div>
+                <div id="cnt-ok" class="text-lg font-mono font-bold text-emerald-400">0</div>
+              </div>
+              <div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/30">
+                <div class="text-[10px] text-rose-300">外观不良 (飞边/裂纹)</div>
+                <div id="cnt-app-ng" class="text-lg font-mono font-bold text-rose-400">0</div>
+              </div>
+              <div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/30">
+                <div class="text-[10px] text-amber-300">尺寸不良 / 待复检</div>
+                <div id="cnt-dim-ng" class="text-lg font-mono font-bold text-amber-400">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>声明：实际检测工位数量与覆盖范围依据产品形态及设备配置确定，不预先承诺360°无死角检测</span>
+        <span>模拟数据仅作流程演示</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P09｜DeepTrain AI视觉检测平台
+         ======================================================================== -->
+    <section class="slide" data-slide="8" data-title="P09 DeepTrain AI平台">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">09 / AI DEEP LEARNING PLATFORM · DEEPTRAIN PLATFORM</div>
+          <h2 class="slide-title anim-item delay-1">让机器学会识别复杂缺陷。</h2>
+        </div>
+        <div class="flex items-center gap-2 anim-item delay-2">
+          <button onclick="toggleAiOverlay()" id="btn-ai-toggle" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            当前：AI检测结果（点击切回原图）
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-2 items-stretch">
+        <!-- 左侧：六大核心应用 + AI实施流程 -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-3">
+          <div class="tech-card p-4 anim-item delay-2">
+            <h3 class="text-sm font-bold text-white mb-2.5">六大核心AI视觉应用</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">• 表面缺陷识别（裂纹/砂眼）</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">• 目标定位（旋转/多目标）</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">• 图像分类（良品/异常归类）</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">• 缺陷分割（像素级轮廓）</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">• 装配有无检测（漏装/错位）</div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200">• 字符识别应用（批号/印字）</div>
+            </div>
+          </div>
+
+          <div class="tech-card p-4 anim-item delay-3 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white mb-2.5">AI视觉项目六步闭环流程</h3>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center gap-2 p-2 rounded bg-slate-900/70"><span class="text-sky-400 font-mono">01</span> 样本采集（正常与典型不良品）</div>
+                <div class="flex items-center gap-2 p-2 rounded bg-slate-900/70"><span class="text-sky-400 font-mono">02</span> 缺陷标注（自动标注 / 魔棒标注）</div>
+                <div class="flex items-center gap-2 p-2 rounded bg-slate-900/70"><span class="text-sky-400 font-mono">03</span> 模型训练（DeepTrain训练调度）</div>
+                <div class="flex items-center gap-2 p-2 rounded bg-slate-900/70"><span class="text-sky-400 font-mono">04</span> 独立样本验证（评估漏检与误报）</div>
+                <div class="flex items-center gap-2 p-2 rounded bg-slate-900/70"><span class="text-sky-400 font-mono">05</span> 项目部署（模型导出至推理服务）</div>
+                <div class="flex items-center gap-2 p-2 rounded bg-slate-900/70"><span class="text-sky-400 font-mono">06</span> 现场复核与迭代优化</div>
+              </div>
+            </div>
+            <div class="mt-2 text-[11px] text-slate-400">
+              * 模型性能取决于样本质量与工况，不预设统一准确率承诺。
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：DeepTrain 检测对比演示 + 平台真实结构概览 -->
+        <div class="lg:col-span-7 tech-card p-4 anim-item delay-3 flex flex-col justify-between">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-semibold text-white">工业零件AI检测视图（支持原图/AI结果切换）</span>
+            <span id="ai-mode-badge" class="tag-pill text-[11px]">AI 识别框 &amp; 缺陷分割遮罩开启</span>
+          </div>
+          <div class="relative flex-1 min-h-[260px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="canvas-p09" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">工作台模块</div>
+              <div class="text-slate-200 font-medium mt-0.5">数据准备 · 训练 · 评估 · 推理导出</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">状态监控</div>
+              <div class="text-slate-200 font-medium mt-0.5">mAP / Loss 曲线 · CPU/GPU负载</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-slate-400">软件界定</div>
+              <div class="text-amber-300 font-medium mt-0.5">需单独按项目配置外接系统</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>画面为基于资料（金属齿轮/裂纹/字符样本）制作的AI检测过程原理示意</span>
+        <span>DeepTrain Platform · 自研AI深度学习平台</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P10｜一键式测量软件
+         ======================================================================== -->
+    <section class="slide" data-slide="9" data-title="P10 一键式测量软件">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">10 / ONE-CLICK METROLOGY SOFTWARE</div>
+          <h2 class="slide-title anim-item delay-1">不仅得到尺寸，更得到明确的质量结果。</h2>
+        </div>
+        <div class="flex items-center gap-2 anim-item delay-2">
+          <button onclick="stepSoftwareHighlight()" class="px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs cursor-pointer">
+            ▶ 逐步高亮软件流程
+          </button>
+          <span class="tag-pill tag-demo text-[11px]">软件功能结构示意（非线上实机界面）</span>
+        </div>
+      </div>
+
+      <!-- 7步动态高亮流程条 -->
+      <div class="grid grid-cols-7 gap-1.5 my-2 anim-item delay-2 text-[11px] text-center" id="sw-steps-bar">
+        <button onclick="setSwStep(0)" class="sw-step-btn p-1.5 rounded bg-sky-500 text-slate-950 font-bold cursor-pointer">1.图像区域</button>
+        <button onclick="setSwStep(1)" class="sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">2.测量任务</button>
+        <button onclick="setSwStep(2)" class="sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">3.实际尺寸</button>
+        <button onclick="setSwStep(3)" class="sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">4.公差范围</button>
+        <button onclick="setSwStep(4)" class="sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">5.超差项</button>
+        <button onclick="setSwStep(5)" class="sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">6.趋势曲线</button>
+        <button onclick="setSwStep(6)" class="sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">7.历史记录</button>
+      </div>
+
+      <!-- 忠实还原软件资料中“图像区 + 任务/公差表 + 趋势曲线 + 历史记录”结构 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0 py-1">
+        <!-- 左侧：方案管理与图像测量区 -->
+        <div class="lg:col-span-5 tech-card p-3.5 flex flex-col justify-between transition-all" id="sw-panel-img">
+          <div class="flex justify-between items-center text-xs mb-2">
+            <span class="font-semibold text-white">方案：aoi焊板 / 连续测量模板</span>
+            <span class="text-emerald-400 font-mono">一产品一方案 · 快速换型</span>
+          </div>
+          <div class="relative flex-1 min-h-[200px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+            <!-- 还原资料中的圆形视野+PCBA测量标注示意 -->
+            <svg viewBox="0 0 320 220" class="w-full h-full">
+              <circle cx="160" cy="110" r="95" fill="#FFFFFF" opacity="0.95"/>
+              <g transform="translate(160,110) rotate(-18)">
+                <rect x="-58" y="-34" width="116" height="68" rx="3" fill="#1E293B" stroke="#334155"/>
+                <rect x="-12" y="-12" width="24" height="24" fill="#22C55E" opacity="0.85"/>
+                <rect x="-44" y="-18" width="22" height="22" fill="#475569"/>
+                <circle cx="-48" cy="-24" r="4" fill="#0EA5E9"/>
+                <circle cx="48" cy="24" r="4" fill="#0EA5E9"/>
+                <!-- 绿色几何标注线 -->
+                <line x1="-58" y1="-42" x2="58" y2="-42" stroke="#16A34A" stroke-width="1.5"/>
+                <text x="0" y="-46" text-anchor="middle" fill="#16A34A" font-size="8" font-family="monospace">L=37.9138 mm</text>
+                <line x1="-66" y1="-34" x2="-66" y2="34" stroke="#16A34A" stroke-width="1.5"/>
+                <text x="-69" y="0" text-anchor="end" fill="#16A34A" font-size="8" font-family="monospace">5.029</text>
+                <!-- 超差项红框 -->
+                <circle cx="48" cy="24" r="9" stroke="#EF4444" stroke-width="1.8" fill="none"/>
+              </g>
+            </svg>
+          </div>
+          <div class="mt-2 grid grid-cols-4 gap-1.5 text-[11px] text-center">
+            <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-300">方案管理</div>
+            <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-300">特征提取</div>
+            <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-300">换型复用</div>
+            <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-sky-300">CSV导出</div>
+          </div>
+        </div>
+
+        <!-- 右侧：任务公差表 + 趋势曲线 + 历史记录 -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="tech-card p-3.5 transition-all" id="sw-panel-table">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-white">当前尺寸与公差判定（资料数据还原）</span>
+              <span class="tag-pill tag-ng text-[10px]">最终判定：NG（锁定超差项）</span>
+            </div>
+            <table class="w-full text-left text-[11px] font-mono">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-1">测量项</th><th>测量值(mm)</th><th>设计值</th><th>上/下偏差</th><th>判定</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60">
+                <tr><td class="py-1.5 text-slate-200">线线距001</td><td class="text-emerald-400">37.9138</td><td>37.914</td><td>±0.05</td><td class="text-emerald-400 font-bold">OK</td></tr>
+                <tr><td class="py-1.5 text-slate-200">区域测量001.长轴</td><td class="text-emerald-400">5.0294</td><td>5.007</td><td>±0.05</td><td class="text-emerald-400 font-bold">OK</td></tr>
+                <tr class="bg-rose-500/10"><td class="py-1.5 text-rose-200 font-semibold">扫描线2.终点X</td><td class="text-rose-400 font-bold">74.9507</td><td>74.821</td><td>±0.05</td><td class="text-rose-400 font-bold">NG</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
+            <div class="tech-card p-3 transition-all flex flex-col justify-between" id="sw-panel-spc">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold text-white">SPC 过程趋势曲线</span>
+                <span class="font-mono text-sky-400 text-[11px]">CPK: 35.23 (均值 37.9142)</span>
+              </div>
+              <svg viewBox="0 0 260 88" class="w-full h-24 bg-slate-950/70 rounded border border-slate-800">
+                <line x1="15" y1="20" x2="245" y2="20" stroke="#F59E0B" stroke-dasharray="3 3" stroke-width="1"/>
+                <line x1="15" y1="45" x2="245" y2="45" stroke="#50B848" stroke-dasharray="3 3" stroke-width="1"/>
+                <line x1="15" y1="70" x2="245" y2="70" stroke="#45C8FF" stroke-dasharray="3 3" stroke-width="1"/>
+                <polyline points="25,68 68,36 112,28 156,18 200,48 240,56" fill="none" stroke="#00B8F0" stroke-width="2"/>
+                <circle cx="25" cy="68" r="3" fill="#45C8FF"/><circle cx="68" cy="36" r="3" fill="#45C8FF"/>
+                <circle cx="112" cy="28" r="3" fill="#45C8FF"/><circle cx="156" cy="18" r="3" fill="#F59E0B"/>
+                <circle cx="200" cy="48" r="3" fill="#45C8FF"/><circle cx="240" cy="56" r="3" fill="#45C8FF"/>
+              </svg>
+            </div>
+
+            <div class="tech-card p-3 transition-all flex flex-col justify-between" id="sw-panel-hist">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold text-white">历史记录与CSV导出</span>
+                <span class="text-slate-400 text-[11px]">按ID/时间/批次检索</span>
+              </div>
+              <div class="space-y-1 font-mono text-[10px] text-slate-300">
+                <div class="flex justify-between p-1 rounded bg-slate-900"><span>#10482 | 21:44:48</span><span class="text-rose-400">NG</span></div>
+                <div class="flex justify-between p-1 rounded bg-slate-900"><span>#10481 | 21:44:26</span><span class="text-rose-400">NG</span></div>
+                <div class="flex justify-between p-1 rounded bg-slate-900"><span>#10480 | 21:44:24</span><span class="text-rose-400">NG</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>说明：DeepTrain（AI外观/装配）与一键式测量软件（几何尺寸）可分别使用，自动联动及MES/PLC接口需按项目确认</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P11｜2D视觉与3D视觉技术对比
+         ======================================================================== -->
+    <section class="slide" data-slide="10" data-title="P11 2D与3D视觉技术">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">11 / 2D VISION VS 3D LASER METROLOGY</div>
+          <h2 class="slide-title anim-item delay-1">根据检测任务，选择合适的视觉技术。</h2>
+        </div>
+        <span class="tag-pill anim-item delay-2">依据检测对象、精度、节拍与工况选型，不盲目泛化3D</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto py-2 items-stretch">
+        <!-- 左侧：2D 视觉 -->
+        <div class="tech-card p-5 anim-item delay-2 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <span class="text-xs font-mono text-sky-400">2D IMAGING &amp; ANALYSIS</span>
+                <h3 class="text-xl font-bold text-white">2D 视觉技术</h3>
+              </div>
+              <span class="tag-pill text-[11px]">高节拍 · 平面特征优选</span>
+            </div>
+
+            <div class="h-44 rounded-xl bg-slate-950 border border-slate-800 mb-3 overflow-hidden relative">
+              <canvas id="canvas-p11-2d" class="w-full h-full block"></canvas>
+              <div class="absolute bottom-2 left-2.5 text-[10px] text-slate-400">2D工业相机拍摄与平面特征识别示意</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs text-slate-200">
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 表面缺陷（划痕/脏污）</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 平面轮廓尺寸测量</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 字符/批号OCR识别</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 装配有无与位置核对</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800 col-span-2">✓ 平面几何特征与颜色辨识</div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-400">
+            适用场景：成本敏感、节拍极高、主要特征位于二维平面或表面纹理差异明显的工件。
+          </div>
+        </div>
+
+        <!-- 右侧：3D 视觉 -->
+        <div class="tech-card p-5 anim-item delay-3 flex flex-col justify-between border-emerald-400/25">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <span class="text-xs font-mono text-emerald-400">3D LASER &amp; POINT CLOUD</span>
+                <h3 class="text-xl font-bold text-white">3D 视觉技术</h3>
+              </div>
+              <span class="tag-pill tag-ok text-[11px]">抗颜色反光 · 空间计量</span>
+            </div>
+
+            <div class="h-44 rounded-xl bg-slate-950 border border-slate-800 mb-3 overflow-hidden relative">
+              <canvas id="canvas-p11-3d" class="w-full h-full block"></canvas>
+              <div class="absolute bottom-2 left-2.5 text-[10px] text-slate-400">线激光扫描形成三维点云与高度分析示意</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs text-slate-200">
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 高度与段差测量</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 深度与凹坑体积信息</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 三维轮廓与截面分析</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 点云滤波/PPF/PCA处理</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 空间定位与手眼抓取</div>
+              <div class="p-2 rounded bg-slate-900/80 border border-slate-800">✓ 平面度与Pin针共面度</div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-400">
+            适用场景：高度/平面度要求、低对比度同色异形件、抑制反光死角及机器人3D引导。
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>支持 2D 成像与 3D 点云配准协同，选型需通过样品光学测试验证</span>
+        <span>硬件生态：海康机器人 / 梅卡曼德等主流传感器集成</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P12｜行业应用案例展厅（5大真实案例切换 + 点击放大）
+         ======================================================================== -->
+    <section class="slide" data-slide="11" data-title="P12 行业应用案例">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">12 / INDUSTRY APPLICATION CASES</div>
+          <h2 class="slide-title anim-item delay-1">让技术真正走进生产现场。</h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5 anim-item delay-2" id="case-tabs">
+          <button onclick="selectCase(0)" class="case-tab px-3 py-1.5 rounded-lg text-xs bg-sky-500 text-slate-950 font-semibold cursor-pointer">01 橡胶密封件</button>
+          <button onclick="selectCase(1)" class="case-tab px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 cursor-pointer">02 金属齿轮</button>
+          <button onclick="selectCase(2)" class="case-tab px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 cursor-pointer">03 汽车零部件</button>
+          <button onclick="selectCase(3)" class="case-tab px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 cursor-pointer">04 PCBA焊点</button>
+          <button onclick="selectCase(4)" class="case-tab px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 cursor-pointer">05 3C电子零部件</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-2 items-stretch">
+        <!-- 左侧：案例动态检测图像（支持点击放大） -->
+        <div class="lg:col-span-6 tech-card p-4 anim-item delay-2 flex flex-col">
+          <div class="flex justify-between items-center mb-2">
+            <span id="case-img-label" class="text-xs font-semibold text-sky-400">检测画面示意 · 点击图像可放大查看</span>
+            <button onclick="openCaseLightbox()" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-sky-500/20 border border-sky-400/30 text-sky-300 cursor-pointer">
+              🔍 放大检测图像
+            </button>
+          </div>
+          <div onclick="openCaseLightbox()" class="relative flex-1 min-h-[250px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden cursor-zoom-in">
+            <canvas id="canvas-p12" class="w-full h-full block"></canvas>
+          </div>
+          <div id="case-source-note" class="mt-2 text-[11px] text-slate-400">
+            依据资料《高性能密封件全自动视觉检测系统》及《智造服务》案例绘制示意（可替换为对应原始案例图片）
+          </div>
+        </div>
+
+        <!-- 右侧：结构化四段式案例拆解 -->
+        <div class="lg:col-span-6 tech-card p-5 anim-item delay-3 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="case-title" class="text-xl font-bold text-white">案例一：橡胶密封件全自动视觉检测</h3>
+              <span id="case-badge" class="tag-pill">橡塑密封</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-sky-400 font-semibold mb-1">检测对象</div>
+              <div id="case-target" class="text-xs text-slate-200 leading-relaxed">橡胶O型圈、密封垫及部分异形橡胶制品</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-rose-400 font-semibold mb-1">客户痛点</div>
+              <div id="case-problem" class="text-xs text-slate-200 leading-relaxed">飞边、缺胶、裂纹、气孔等细微外观缺陷及内/外径/同心度尺寸偏差，人工筛查效率低且易受疲劳影响漏检。</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="text-[11px] text-sky-300 font-semibold mb-1">技术方案与结果示意</div>
+              <div id="case-solution" class="text-xs text-slate-200 leading-relaxed">采用高精度振动盘供料与对称玻璃转盘输送，多工位相机结合AI深度学习与规则算法，自动分离OK、尺寸NG、瑕疵NG及待复检工件。</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/25">
+              <div class="text-[11px] text-emerald-400 font-semibold mb-1">客户价值</div>
+              <div id="case-value" class="text-xs text-emerald-100 leading-relaxed">实现24小时连续化替代人工筛选，统一检验尺度并沉淀批次缺陷分布数据。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>严格依据原始资料呈现案例逻辑，不虚构客户名称及未验证规模收益</span>
+        <span>点击上方标签可切换全部 5 个行业案例</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P13｜质量数据与客户价值
+         ======================================================================== -->
+    <section class="slide" data-slide="12" data-title="P13 质量数据与客户价值">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">13 / QUALITY DATA &amp; CLIENT ROI</div>
+          <h2 class="slide-title anim-item delay-1">让每一次检测，成为质量改善的依据。</h2>
+        </div>
+        <span class="tag-pill tag-demo anim-item delay-2">下方看板数字为模拟演示数据（非实际客户数据）</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto py-2 items-stretch">
+        <!-- 左侧：动态工业QMS数据面板 -->
+        <div class="lg:col-span-8 tech-card p-4 anim-item delay-2 flex flex-col justify-between">
+          <!-- KPI滚动指标卡 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">累计检测数量(模拟)</div>
+              <div id="kpi-total" class="text-xl font-mono font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">OK / NG 计数(模拟)</div>
+              <div class="text-sm font-mono font-bold mt-1"><span class="text-emerald-400" id="kpi-ok">0</span> / <span class="text-rose-400" id="kpi-ng">0</span></div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">批次良率(模拟)</div>
+              <div id="kpi-yield" class="text-xl font-mono font-bold text-emerald-400 mt-0.5">0%</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">SPC过程能力</div>
+              <div class="text-sm font-bold text-sky-400 mt-1">CPK实时监测</div>
+            </div>
+          </div>
+
+          <!-- 图表区：良率趋势折线 + 缺陷Pareto柱状图 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1">
+            <div class="md:col-span-7 rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex flex-col">
+              <div class="text-xs font-semibold text-slate-200 mb-1">良率趋势与SPC波动监控（模拟）</div>
+              <canvas id="canvas-p13-trend" class="w-full flex-1 min-h-[140px]"></canvas>
+            </div>
+            <div class="md:col-span-5 rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex flex-col">
+              <div class="text-xs font-semibold text-slate-200 mb-1">缺陷分类与Pareto分布（模拟）</div>
+              <canvas id="canvas-p13-pareto" class="w-full flex-1 min-h-[140px]"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-2.5 flex flex-wrap gap-2 text-[11px] text-slate-300">
+            <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">批次追溯：图片/位置/尺寸/时间戳</span>
+            <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">历史记录：按批次查询与CSV导出</span>
+            <span class="px-2 py-1 rounded bg-sky-500/10 border border-sky-400/25 text-sky-300">支持按项目配置对接：MES / PLC / ERP / QMS / 私有化部署</span>
+          </div>
+        </div>
+
+        <!-- 右侧：四大客户价值 -->
+        <div class="lg:col-span-4 flex flex-col justify-between gap-2.5 anim-item delay-3">
+          <div class="tech-card p-3.5">
+            <div class="flex items-center gap-2 text-sky-400 font-bold text-sm mb-1">01 效率提升</div>
+            <p class="text-xs text-slate-300">减少等待与重复找正/复检时间，让质检环节稳定匹配自动化产线节拍。</p>
+          </div>
+          <div class="tech-card p-3.5">
+            <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1">02 成本优化</div>
+            <p class="text-xs text-slate-300">降低驻线目检人力、人员培训成本以及因漏检造成的返工返修与客诉成本。</p>
+          </div>
+          <div class="tech-card p-3.5">
+            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-1">03 品质稳定</div>
+            <p class="text-xs text-slate-300">以量化光学和算法标准替代主观经验，显著降低漏检流出风险。</p>
+          </div>
+          <div class="tech-card p-3.5">
+            <div class="flex items-center gap-2 text-purple-400 font-bold text-sm mb-1">04 数据可用</div>
+            <p class="text-xs text-slate-300">沉淀缺陷图像、SPC指标与批次报表，支撑工艺改进、客户审计与供应商评价。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>* 注：具体提升幅度需结合产品复杂度、缺陷定义、产线节拍、样本量与验收口径测算</span>
+        <span>MES/PLC/ERP/QMS系统接口按项目实际配置确认</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P14｜项目实施与服务（六步交付动态时间轴）
+         ======================================================================== -->
+    <section class="slide" data-slide="13" data-title="P14 项目实施与服务">
+      <div class="pt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="slide-kicker anim-item">14 / DELIVERY METHODOLOGY &amp; IMPLEMENTATION</div>
+          <h2 class="slide-title anim-item delay-1">从一件样品，到一条稳定运行的产线。</h2>
+        </div>
+        <span class="tag-pill anim-item delay-2">以实际样品与现场验证为依据，降低客户导入风险</span>
+      </div>
+
+      <!-- 六步交互时间轴 -->
+      <div class="my-auto py-2 space-y-4">
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-3 anim-item delay-2" id="timeline-steps">
+          <button onclick="selectStep(0)" class="tl-step text-left p-4 rounded-xl bg-sky-500/15 border border-sky-400/60 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 font-bold">STEP 01</div>
+            <div class="text-base font-bold text-white mt-1">需求诊断</div>
+            <div class="text-[11px] text-slate-300 mt-1">明确对象、节拍与缺陷标准</div>
+          </button>
+          <button onclick="selectStep(1)" class="tl-step text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 font-bold">STEP 02</div>
+            <div class="text-base font-bold text-white mt-1">光学打样</div>
+            <div class="text-[11px] text-slate-400 mt-1">相机/镜头/光源组合验证</div>
+          </button>
+          <button onclick="selectStep(2)" class="tl-step text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 font-bold">STEP 03</div>
+            <div class="text-base font-bold text-white mt-1">样本建库</div>
+            <div class="text-[11px] text-slate-400 mt-1">采集正常/异常样本归档</div>
+          </button>
+          <button onclick="selectStep(3)" class="tl-step text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 font-bold">STEP 04</div>
+            <div class="text-base font-bold text-white mt-1">算法训练</div>
+            <div class="text-[11px] text-slate-400 mt-1">独立样本复核误判与漏判</div>
+          </button>
+          <button onclick="selectStep(4)" class="tl-step text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 font-bold">STEP 05</div>
+            <div class="text-base font-bold text-white mt-1">现场集成</div>
+            <div class="text-[11px] text-slate-400 mt-1">PLC/MES接口与工位联调</div>
+          </button>
+          <button onclick="selectStep(5)" class="tl-step text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 transition cursor-pointer">
+            <div class="text-xs font-mono text-emerald-400 font-bold">STEP 06</div>
+            <div class="text-base font-bold text-white mt-1">验收运维</div>
+            <div class="text-[11px] text-slate-400 mt-1">指标验收、培训与模型迭代</div>
+          </button>
+        </div>
+
+        <!-- 步骤详情与渐进式复制路径 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 anim-item delay-3">
+          <div class="lg:col-span-7 tech-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="tl-detail-title" class="text-lg font-bold text-white">01 需求诊断 · 明确边界与现场条件</span>
+                <span class="tag-pill text-[11px]">点击上方阶段查看交付物</span>
+              </div>
+              <p id="tl-detail-desc" class="text-sm text-slate-300 leading-relaxed mb-3">
+                全面梳理被检产品的材质、尺寸范围、缺陷定义与图纸公差，结合产线节拍与安装空间评估光学与自动化可行性，不预设脱离现场的承诺。
+              </p>
+              <div id="tl-detail-deliver" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-sky-300">
+                关键输入：产品实物、良品与典型不良品样本、检验标准与节拍要求
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 tech-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-sm font-bold text-white mb-2.5">小步快跑的规模化演进路径</div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="text-sky-400 font-bold">A 样件检测验证</span><div class="text-[11px] text-slate-400 mt-0.5">打样报告与预估节拍</div></div>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="text-sky-400 font-bold">B 单工位导入</span><div class="text-[11px] text-slate-400 mt-0.5">设备/软件与验收报告</div></div>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="text-sky-400 font-bold">C 产线级集成</span><div class="text-[11px] text-slate-400 mt-0.5">整线接口联调与看板</div></div>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="text-emerald-400 font-bold">D 多场景复制</span><div class="text-[11px] text-slate-400 mt-0.5">模板库与模型版本体系</div></div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-300">
+              <strong>建议验收指标：</strong>检出率 · 误判率 · 节拍 · 稳定运行时长 · 数据完整性 · 操作便利性
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>每一步形成明确交付物，让客户在投入前看得见真实成像与验证效果</span>
+        <span>灵鉴智能科技 · 全流程工程交付</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         P15｜结束页与合作邀请
+         ======================================================================== -->
+    <section class="slide" data-slide="14" data-title="P15 合作邀请">
+      <div class="flex-1 flex flex-col justify-center items-center text-center my-auto py-2">
+        <!-- 品牌Logo与主副标题 -->
+        <div class="anim-item mb-3">
+          <svg width="84" height="72" viewBox="0 0 120 100" class="mx-auto">
+            <defs>
+              <linearGradient id="ljGradEnd" x1="0" y1="0" x2="120" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0052D4"/>
+                <stop offset="55%" stop-color="#00B8F0"/>
+                <stop offset="100%" stop-color="#45C8FF"/>
+              </linearGradient>
+            </defs>
+            <path d="M22 14 H42 L34 62 H56 L52 76 H12 Z" fill="url(#ljGradEnd)"/>
+            <path d="M68 24 H86 L74 78 C71 90 61 95 48 93 L51 80 C57 81 60 79 62 72 Z" fill="url(#ljGradEnd)"/>
+            <circle cx="52" cy="48" r="7" fill="#45C8FF"/>
+            <path d="M12 64 C28 84 82 76 96 42 C102 28 86 24 68 32" stroke="#45C8FF" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <rect x="82" y="6" width="8" height="8" rx="1.5" fill="#45C8FF"/>
+            <rect x="94" y="10" width="6" height="6" rx="1" fill="#00B8F0"/>
+            <rect x="88" y="18" width="6" height="6" rx="1" fill="#50B848"/>
+          </svg>
+        </div>
+
+        <h1 class="anim-item delay-1 text-4xl md:text-5xl font-bold text-white tracking-tight mb-3">
+          让每一件产品，<span class="text-sky-400">更值得信赖。</span>
+        </h1>
+        <p class="anim-item delay-2 text-base md:text-lg text-slate-300 mb-7">
+          从一件真实工件开始，验证一套适用的智能检测方案。
+        </p>
+
+        <!-- 三个行动入口卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-4xl mb-7 anim-item delay-3">
+          <button onclick="openActionGuide(0)" class="tech-card p-5 text-left hover:border-sky-400/60 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 mb-1">ACTION 01</div>
+            <div class="text-lg font-bold text-white mb-1.5">提供样品</div>
+            <p class="text-xs text-slate-300 leading-relaxed">邮寄或现场提供良品与典型不良品实物，开展免费光学打样与成像评估 →</p>
+          </button>
+          <button onclick="openActionGuide(1)" class="tech-card p-5 text-left hover:border-sky-400/60 transition cursor-pointer">
+            <div class="text-xs font-mono text-sky-400 mb-1">ACTION 02</div>
+            <div class="text-lg font-bold text-white mb-1.5">明确检测需求</div>
+            <p class="text-xs text-slate-300 leading-relaxed">提供图纸公差、缺陷定义及产线节拍条件，梳理可量化的检验标准 →</p>
+          </button>
+          <button onclick="openActionGuide(2)" class="tech-card p-5 text-left hover:border-emerald-400/60 transition cursor-pointer">
+            <div class="text-xs font-mono text-emerald-400 mb-1">ACTION 03</div>
+            <div class="text-lg font-bold text-white mb-1.5">开展技术验证</div>
+            <p class="text-xs text-slate-300 leading-relaxed">输出打样评估报告、推荐硬件软件组合与现场实施验收路径 →</p>
+          </button>
+        </div>
+
+        <!-- 企业名称与源文件中的联络信息 -->
+        <div class="anim-item delay-4 w-full max-w-4xl p-4 rounded-2xl bg-slate-900/80 border border-sky-400/20 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-300">
+          <div class="text-left">
+            <div class="font-bold text-white text-sm">灵鉴智能科技（江阴）有限公司</div>
+            <div class="text-slate-400 mt-0.5">公司地址：江苏省江阴市青阳镇府前路288号旌阳湖科创园5号楼（309*）</div>
+          </div>
+          <div class="flex flex-wrap gap-4 text-left md:text-right">
+            <div>
+              <span class="text-slate-400">储先生：</span><span class="font-mono font-bold text-sky-400">19952749762</span>
+            </div>
+            <div>
+              <span class="text-slate-400">潘先生：</span><span class="font-mono text-amber-300">18626***727（源件部分遮挡待补全）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between pt-2 border-t border-slate-800/70">
+        <span>LINGJIAN INTELLIGENT TECHNOLOGY (JIANGYIN) CO., LTD.</span>
+        <button onclick="goToSlide(0)" class="text-sky-400 hover:underline cursor-pointer">↺ 返回封面首页</button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         底部演示操控栏 (HUD)
+         ======================================================================== -->
+    <div id="hud-bottom" role="toolbar" aria-label="演示控制栏">
+      <button class="hud-btn" onclick="goToSlide(0)" title="返回首页 (Home)">⌂ 首页</button>
+      <button class="hud-btn" onclick="openCatalogModal()" title="目录快速跳转">☰ 目录</button>
+      <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
+      <button class="hud-btn" onclick="prevSlide()" title="上一页 (← / PageUp)">‹ 上一页</button>
+      <button class="hud-btn active" onclick="nextSlide()" title="下一页 (→ / Space / PageDown)">下一页 ›</button>
+      <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
+      <button class="hud-btn" onclick="replayCurrentSlide()" title="重播本页动画 (R)">↻ 重播</button>
+      <button class="hud-btn" onclick="toggleGlobalPause()" id="btn-global-pause" title="暂停/播放动画 (P)">⏸ 动画</button>
+      <button class="hud-btn" onclick="toggleSpeakerNotes()" id="btn-notes" title="演讲者备注话术 (N)">📝 备注</button>
+      <button class="hud-btn" onclick="togglePureMode()" title="隐藏控制栏进入纯演示模式 (H)">👁 纯净</button>
+      <button class="hud-btn" onclick="toggleFullscreen()" title="全屏演示 (F)">⛶ 全屏</button>
+      <button class="hud-btn" onclick="window.print()" title="打印或导出静态PDF">🖨 PDF</button>
+    </div>
+
+    <button id="pure-restore-btn" onclick="togglePureMode()" class="px-3 py-1.5 rounded-full bg-slate-900/90 border border-sky-400/30 text-[11px] text-sky-300 cursor-pointer">
+      按 H 恢复控制栏
+    </button>
+
+    <!-- ========================================================================
+         演讲者备注抽屉 (仅点击备注或按 N 键弹出，默认隐藏)
+         ======================================================================== -->
+    <aside id="speaker-drawer" class="hidden absolute bottom-16 right-6 z-40 w-full max-w-md rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-sky-400/35 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-sky-400">演讲者现场讲解话术（客户不可见）</span>
+        <button onclick="toggleSpeakerNotes()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕ 关闭</button>
+      </div>
+      <div id="speaker-slide-name" class="text-sm font-bold text-white mb-2">P01 震撼开场</div>
+      <p id="speaker-note-text" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line"></p>
+      <div class="mt-3 pt-2 border-t border-slate-800 flex justify-between text-[11px] text-slate-400">
+        <span>建议节奏：本页讲解约 40–60 秒</span>
+        <span>快捷键：N 开关备注</span>
+      </div>
+    </aside>
+
+    <!-- ========================================================================
+         目录快速跳转弹窗
+         ======================================================================== -->
+    <div id="catalog-modal" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-6">
+      <div class="w-full max-w-4xl rounded-2xl bg-slate-900 border border-sky-400/30 p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">全案章节快速导航（15章）</h3>
+            <p class="text-xs text-slate-400">按叙事主线组织：客户痛点 → 核心能力 → 产品展示 → 动态演示 → 行业案例 → 合作实施</p>
+          </div>
+          <button onclick="closeCatalogModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white cursor-pointer">✕ 关闭</button>
+        </div>
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         待确认事项与实拍图片资源清单弹窗
+         ======================================================================== -->
+    <div id="pending-modal" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-6">
+      <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-amber-400/35 p-6 shadow-2xl max-h-[85vh] overflow-y-auto text-xs text-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-amber-300">原始资料核对：待确认口径与需补充实拍图片清单</h3>
+          <button onclick="closePendingModal()" class="px-3 py-1 rounded bg-slate-800 text-slate-300 hover:text-white cursor-pointer">✕ 关闭</button>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <div class="font-bold text-white">一、存在跨资料冲突或待确认参数清单</div>
+          <p>1. <strong>一键式闪测仪型号冲突：</strong>产品手册封面/目录表标注为 <code class="text-sky-400">LJ-FMD-100</code>，第2页详情标注为 <code class="text-sky-400">SC-100</code>，需确认最终对外统一型号。</p>
+          <p>2. <strong>龙门式影像测量仪型号冲突：</strong>产品手册封面/目录表标注为 <code class="text-sky-400">LJ-GMD-6050</code>，第3页详情标注为 <code class="text-sky-400">KD6050</code>，需确认最终型号。</p>
+          <p>3. <strong>密封件系统工位与指标口径：</strong>《密封件手册》P7标明“9套500万相机”，《智造服务》P9案例图提及“八工位相机”；99%检出率与±0.03mm精度须按实际样件及验收协议确认，不承诺360°无死角。</p>
+          <p>4. <strong>软件集成边界：</strong>DeepTrain Platform 与 一键式测量软件尚未作为单一统一产品交付，组合联动及PLC/MES对接需按项目立项确认。</p>
+          <p>5. <strong>联系方式与地址细节：</strong>潘先生电话在PDF1第8页显示为 <code class="text-amber-300">18626 727</code>（中间3位缺失/遮挡）；地址在两份资料中分别为“5号楼”与“府前路288号旌阳湖科创园5号楼309”。</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <div class="font-bold text-white">二、因单文件离线规范无法直接内嵌原图，建议现场演示前按页替换的原始图片清单</div>
+          <p>• <strong>P05：</strong>SC-100 / LJ-FMD-100 设备实拍图（手册P1/P2）</p>
+          <p>• <strong>P06：</strong>KD6050 / LJ-GMD-6050 龙门设备实拍图（手册P1/P3）</p>
+          <p>• <strong>P07：</strong>LJZN-MVJC-020 整机外观、转盘内部检测机构及出料口实拍（密封件手册P1/P2/P3/P7）</p>
+          <p>• <strong>P09：</strong>DeepTrain Platform 主界面与标注工具实拍截图（检测软件PDF P4/P10）</p>
+          <p>• <strong>P10：</strong>AIMeasure / FomApplication 实机测量界面截图（检测软件PDF P5/P6/P8/P9）</p>
+          <p>• <strong>P12：</strong>齿轮NACHI机械手现场照、汽车差速器螺栓实拍、PCBA焊点AOI实拍及3C拆解件图（智造服务PDF P10–P12）</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         案例放大灯箱 & 合作行动指南弹窗 (替代 alert)
+         ======================================================================== -->
+    <div id="lightbox-modal" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-6">
+      <div class="w-full max-w-4xl rounded-2xl bg-slate-900 border border-sky-400/35 p-5 shadow-2xl">
+        <div class="flex justify-between items-center mb-3">
+          <h3 id="lightbox-title" class="text-base font-bold text-white">检测图像放大查看</h3>
+          <button onclick="closeLightbox()" class="px-3 py-1 rounded bg-slate-800 text-xs text-slate-300 hover:text-white cursor-pointer">✕ 关闭</button>
+        </div>
+        <div class="h-[380px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+          <canvas id="canvas-lightbox" class="w-full h-full block"></canvas>
+        </div>
+        <p id="lightbox-caption" class="mt-3 text-xs text-slate-300"></p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 灵鉴智能科技交互式网页PPT主控脚本
+ * 包含：
+ * 1. 全局状态管理、键盘/滚轮/触屏滑动翻页、纯演示模式、全屏控制
+ * 2. 15页演讲者备注话术与目录导航
+ * 3. 各章节真实可运行的 Canvas / SVG 工业检测仿真引擎
+ * ============================================================================
+ */
+
+const SLIDE_META = [
+  { id: 'P01', title: 'P01｜震撼开场', note: '开场白（约45秒）：\n各位领导、工程团队大家好。今天用10-15分钟向大家汇报灵鉴智能科技在工业机器视觉、AI智能检测与精密影像测量领域的整体方案。\n我们的核心目标很明确：让每一件出厂产品更值得信赖。' },
+  { id: 'P02', title: 'P02｜制造业质量挑战', note: '痛点共鸣（约1分钟）：\n在现场走访中，几乎所有制造企业都面临四大难题：人眼易疲劳漏检、不同班次标准波动、检测效率跟不上产线节拍，以及质量数据缺乏批次追溯。我们正是从这四个痛点出发设计方案。' },
+  { id: 'P03', title: 'P03｜灵鉴智能提供什么', note: '能力定位（约1分钟）：\n灵鉴智能不只是卖单一相机或算法软件，我们由长期从事机器视觉的工程师联合创立，具备从光学成像、AI与规则算法、2D/3D测量到自动化集成及质量数据看板的全流程交付能力。' },
+  { id: 'P04', title: 'P04｜完整产品矩阵', note: '全景导航（约45秒）：\n我们的产品体系分为四块：标准精密测量设备（闪测仪与龙门影像仪）、自动化视觉检测装备（以密封件系统为代表）、自研工业软件，以及针对齿轮、汽车、PCBA、3C的行业定制方案。接下来按客户关心的重点逐一展开。' },
+  { id: 'P05', title: 'P05｜一键式闪测仪', note: '闪测仪讲解（约1分钟）：\n面对小型精密零件大批量尺寸抽检或全检，传统卡尺或二次元需要反复找正。LJ-FMD-100/SC-100采用Ø100mm双远心大视野和2000万像素相机，工件任意摆放即可一键完成多件批量测量，精度达(2.5+L/50)μm。（提示：具体型号名称待双方确认）' },
+  { id: 'P06', title: 'P06｜龙门式影像测量仪', note: '龙门测量讲解（约45秒）：\n对于较大尺寸工件，LJ-GMD-6050/KD6050采用移动桥式花岗岩结构与0.5μm光栅尺，支持500×600×200mm行程的四轴CNC自动寻边与对焦；如有高度或曲面需求，可选配接触式或激光测头模组。' },
+  { id: 'P07', title: 'P07｜密封件全自动检测系统', note: '重点装备介绍（约1分钟）：\n这是我们成熟定型的密封件全自动检测装备LJZN-MVJC-020。采用对称式双玻璃盘结构保证A/B面一致的成像环境，可配置多工位相机同步完成外观瑕疵与尺寸检测。需要说明的是，99%检出与±0.03mm指标需结合贵司实际样件测试并在验收协议中确认。' },
+  { id: 'P08', title: 'P08｜密封件检测动态演示', note: '动态流程讲解（约1.5分钟）：\n请看大屏演示：工件经振动盘整列进入玻璃转盘，依次经过多角度相机触发采集；系统同步分析上表面、下表面、内轮廓与外轮廓，标记飞边、裂纹或超差项，随后由气动通道精准分选到OK、外观NG、尺寸NG及待复检区，右侧实时生成批次统计。' },
+  { id: 'P09', title: 'P09｜DeepTrain AI检测平台', note: 'AI软件讲解（约1分钟）：\n对于低对比度裂纹、砂眼、装配有无或字符核对，传统阈值算法容易误报漏报。我们自研了DeepTrain平台，从样本采集、魔棒标注、模型训练到独立样本验证形成闭环。可点击切换查看AI识别框与原图对比效果。' },
+  { id: 'P10', title: 'P10｜一键式测量软件', note: '测量软件讲解（约1分钟）：\n测量不止给出一个合格或不合格，而是让质量部门看到具体测量值、设计公差、超差项锁定、CPK过程趋势曲线以及可按批次ID检索导出的CSV历史记录。目前DeepTrain与测量软件可独立部署，如需自动联动可在项目中专项集成。' },
+  { id: 'P11', title: 'P11｜2D视觉与3D视觉技术', note: '选型逻辑（约45秒）：\n我们不盲目推荐最贵的3D方案，而是坚持按任务选型：平面特征、字符和高速外观优选2D；涉及高度段差、平面度、共面度及强反光抑制时再选用3D线激光点云方案。' },
+  { id: 'P12', title: 'P12｜行业应用案例', note: '现场案例（约1.5分钟）：\n我们在多个制造现场积累了成熟案例：比如机械手引导多角度拍摄金属齿轮检测砂眼裂纹；差速器螺栓涂胶的断胶与2-3mm胶宽检测；PCBA三色光源AOI焊点检测；以及3C拆解件自动识别分选。您可以点击任意标签查看并放大检测图。' },
+  { id: 'P13', title: 'P13｜质量数据与客户价值', note: '数据资产与ROI（约1分钟）：\n设备运行后，每一颗工件的图片、尺寸和判定都会沉淀为质量数据资产，结合Pareto缺陷分布和SPC趋势图帮助工艺团队定位根因，按项目需求亦可对接PLC、MES或QMS系统。' },
+  { id: 'P14', title: 'P14｜项目实施与服务', note: '六步交付与风险控制（约1分钟）：\n我们坚持用样品说话，通过“需求诊断-光学打样-样本建库-算法训练-现场集成-验收运维”六步交付，先通过单机或样件验证打样报告，再稳步推进整线集成与多产线复制。' },
+  { id: 'P15', title: 'P15｜合作邀请', note: '收尾促单（约45秒）：\n感谢各位的时间！建议下一步我们直接从一件真实工件开始：请贵司提供良品与典型不良品样品及公差要求，我们在一周内为您安排光学打样测试与方案验证。' }
+];
+
+let currentSlide = 0;
+const totalSlides = SLIDE_META.length;
+let globalPaused = false;
+let pureMode = false;
+
+const slides = document.querySelectorAll('.slide');
+const progressBar = document.getElementById('progress-bar');
+const slideCounter = document.getElementById('slide-counter');
+
+/* ============================================================================
+ * 1. 页面切换与演示控制
+ * ============================================================================ */
+function goToSlide(index) {
+  if (index < 0 || index >= totalSlides) return;
+  const prev = currentSlide;
+  currentSlide = index;
+
+  slides.forEach((el, i) => {
+    el.classList.remove('active', 'exit-prev');
+    if (i === currentSlide) {
+      el.classList.add('active');
+      el.scrollTop = 0;
+    } else if (i === prev && prev < currentSlide) {
+      el.classList.add('exit-prev');
+    }
+  });
+
+  // 更新顶部进度与计数器
+  const pct = ((currentSlide + 1) / totalSlides) * 100;
+  progressBar.style.width = pct + '%';
+  slideCounter.textContent = String(currentSlide + 1).padStart(2, '0') + ' / ' + totalSlides;
+
+  // 更新演讲者备注内容
+  document.getElementById('speaker-slide-name').textContent = SLIDE_META[currentSlide].title;
+  document.getElementById('speaker-note-text').textContent = SLIDE_META[currentSlide].note;
+
+  // 触发特定页面入场动画（如P01开场、P05闪测、P13数字滚动）
+  if (currentSlide === 0) replayP01();
+  if (currentSlide === 4) triggerFlashMeasure();
+  if (currentSlide === 12) animateP13KPIs();
+
+  // 重新调整当前页Canvas尺寸确保清晰渲染
+  requestAnimationFrame(resizeAllCanvases);
+}
+
+function nextSlide() {
+  if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+  if (currentSlide > 0) goToSlide(currentSlide - 1);
+}
+
+function replayCurrentSlide() {
+  const el = slides[currentSlide];
+  el.classList.add('replaying');
+  void el.offsetWidth; // 强制重排以重置CSS过渡
+  el.classList.remove('replaying');
+  if (currentSlide === 0) replayP01();
+  if (currentSlide === 4) triggerFlashMeasure();
+  if (currentSlide === 12) animateP13KPIs();
+}
+
+function toggleGlobalPause() {
+  globalPaused = !globalPaused;
+  const btn = document.getElementById('btn-global-pause');
+  btn.textContent = globalPaused ? '▶ 动画' : '⏸ 动画';
+  btn.classList.toggle('active', globalPaused);
+}
+
+function toggleSpeakerNotes() {
+  const drawer = document.getElementById('speaker-drawer');
+  const btn = document.getElementById('btn-notes');
+  drawer.classList.toggle('hidden');
+  btn.classList.toggle('active', !drawer.classList.contains('hidden'));
+}
+
+function togglePureMode() {
+  pureMode = !pureMode;
+  document.body.classList.toggle('pure-mode', pureMode);
+}
+
+function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  } catch (e) {
+    // 某些iFrame预览环境限制全屏API，静默降级
+  }
+}
+
+/* 弹窗控制 */
+function openCatalogModal() {
+  const grid = document.getElementById('catalog-grid');
+  grid.innerHTML = SLIDE_META.map((m, idx) => `
+    <button onclick="goToSlide(${idx}); closeCatalogModal();"
+      class="text-left p-3 rounded-xl border transition cursor-pointer ${idx === currentSlide ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-sky-400/50'}">
+      <div class="text-xs font-bold ${idx === currentSlide ? 'text-sky-300' : 'text-white'}">${m.title}</div>
+    </button>
+  `).join('');
+  document.getElementById('catalog-modal').classList.remove('hidden');
+}
+function closeCatalogModal() { document.getElementById('catalog-modal').classList.add('hidden'); }
+function openPendingModal() { document.getElementById('pending-modal').classList.remove('hidden'); }
+function closePendingModal() { document.getElementById('pending-modal').classList.add('hidden'); }
+function closeLightbox() { document.getElementById('lightbox-modal').classList.add('hidden'); }
+
+function goToCase(caseIdx) {
+  goToSlide(11);
+  selectCase(caseIdx);
+}
+
+/* ============================================================================
+ * 2. 键盘、鼠标滚轮与触屏滑动交互
+ * ============================================================================ */
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  const isControlFocused = ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+    e.preventDefault(); nextSlide();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault(); prevSlide();
+  } else if (e.key === ' ') {
+    if (!isControlFocused) { e.preventDefault(); nextSlide(); }
+  } else if (e.key === 'Home') {
+    e.preventDefault(); goToSlide(0);
+  } else if (e.key.toLowerCase() === 'h') {
+    togglePureMode();
+  } else if (e.key.toLowerCase() === 'n') {
+    toggleSpeakerNotes();
+  } else if (e.key.toLowerCase() === 'r') {
+    replayCurrentSlide();
+  } else if (e.key.toLowerCase() === 'p') {
+    toggleGlobalPause();
+  } else if (e.key.toLowerCase() === 'f') {
+    toggleFullscreen();
+  } else if (e.key === 'Escape') {
+    closeCatalogModal(); closePendingModal(); closeLightbox();
+  }
+});
+
+// 滚轮防抖翻页（仅当页面未处于内部滚动底部之外时切换）
+let wheelLock = false;
+document.getElementById('presentation-stage').addEventListener('wheel', (e) => {
+  if (wheelLock || Math.abs(e.deltaY) < 28) return;
+  const activeSlide = slides[currentSlide];
+  const atTop = activeSlide.scrollTop <= 2;
+  const atBottom = activeSlide.scrollTop + activeSlide.clientHeight >= activeSlide.scrollHeight - 2;
+  if (e.deltaY > 0 && atBottom) {
+    wheelLock = true; nextSlide();
+    setTimeout(() => wheelLock = false, 650);
+  } else if (e.deltaY < 0 && atTop) {
+    wheelLock = true; prevSlide();
+    setTimeout(() => wheelLock = false, 650);
+  }
+}, { passive: true });
+
+// 触屏左右滑动切换
+let touchStartX = 0, touchStartY = 0;
+document.getElementById('presentation-stage').addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+document.getElementById('presentation-stage').addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (dx < 0) nextSlide(); else prevSlide();
+  }
+}, { passive: true });
+
+/* ============================================================================
+ * 3. Canvas DPI 适配工具
+ * ============================================================================ */
+function fitCanvas(canvas) {
+  if (!canvas) return null;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(rect.width * dpr);
+  const h = Math.round(rect.height * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function resizeAllCanvases() {
+  // 触发静态重绘页面
+  if (currentSlide === 6) drawP07Canvas();
+  if (currentSlide === 8) drawP09Canvas();
+  if (currentSlide === 11) drawP12Canvas();
+  if (currentSlide === 12) { drawP13Trend(); drawP13Pareto(); }
+}
+window.addEventListener('resize', resizeAllCanvases);
+
+/* ============================================================================
+ * 4. P01 电影级光学扫描开场动画
+ * ============================================================================ */
+let p01Progress = 0;
+function replayP01() { p01Progress = 0; }
+
+function renderP01(dt) {
+  if (currentSlide !== 0) return;
+  const res = fitCanvas(document.getElementById('canvas-p01'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  if (!globalPaused) p01Progress = Math.min(1, p01Progress + dt * 0.24);
+
+  ctx.clearRect(0, 0, w, h);
+
+  // 背景微光栅
+  ctx.strokeStyle = 'rgba(69, 200, 255, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 40; x < w; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+
+  const cx = w * 0.5, cy = h * 0.5;
+
+  // 阶段1 (0~0.45): 蓝色光学扫描光束自左向右扫过，显现齿轮与密封圈轮廓
+  const scanX = Math.min(w, (p01Progress / 0.55) * w);
+  if (p01Progress < 0.72) {
+    const beamAlpha = 1 - Math.max(0, (p01Progress - 0.5) * 4.5);
+    const grad = ctx.createLinearGradient(scanX - 90, 0, scanX + 10, 0);
+    grad.addColorStop(0, 'rgba(0,184,240,0)');
+    grad.addColorStop(0.85, `rgba(69,200,255,${0.35 * beamAlpha})`);
+    grad.addColorStop(1, `rgba(180,240,255,${0.85 * beamAlpha})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(scanX - 90, 0, 100, h);
+  }
+
+  // 阶段2 (0.1~0.7): 显现精密齿轮与O型圈轮廓 + 检测框与测量线
+  const partAlpha = Math.min(1, p01Progress * 2.2) * (1 - Math.max(0, (p01Progress - 0.65) * 2.8));
+  if (partAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = partAlpha;
+    // 左侧精密齿轮轮廓
+    const gx = w * 0.30, gy = cy;
+    ctx.strokeStyle = '#45C8FF';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    const teeth = 16;
+    for (let i = 0; i < teeth * 2; i++) {
+      const ang = (i / (teeth * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? 54 : 44;
+      const px = gx + Math.cos(ang) * r, py = gy + Math.sin(ang) * r;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(gx, gy, 24, 0, Math.PI * 2); ctx.stroke();
+
+    // 绿色测量标注线与AI检测框
+    if (p01Progress > 0.25) {
+      ctx.strokeStyle = '#50B848';
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(gx - 64, gy - 64, 128, 128);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#50B848';
+      ctx.font = '11px monospace';
+      ctx.fillText('AI_FEATURE: OK  Ø54.02mm', gx - 64, gy - 70);
+    }
+
+    // 右侧精密密封圈轮廓
+    const ox = w * 0.70, oy = cy;
+    ctx.strokeStyle = '#00B8F0';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox, oy, 48, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ox, oy, 28, 0, Math.PI * 2); ctx.stroke();
+    if (p01Progress > 0.32) {
+      ctx.strokeStyle = '#45C8FF';
+      ctx.beginPath(); ctx.moveTo(ox - 54, oy); ctx.lineTo(ox + 54, oy); ctx.stroke();
+      ctx.fillStyle = '#45C8FF';
+      ctx.font = '11px monospace';
+      ctx.fillText('CONCENTRICITY: 0.018mm', ox - 68, oy - 62);
+    }
+    ctx.restore();
+  }
+
+  // 阶段3 (0.55~1.0): 汇聚形成灵鉴智能LJ核心光徽
+  if (p01Progress > 0.5) {
+    const logoAlpha = Math.min(1, (p01Progress - 0.5) * 2.5);
+    const scale = 0.85 + 0.15 * logoAlpha;
+    ctx.save();
+    ctx.globalAlpha = logoAlpha;
+    ctx.translate(cx, cy - 8);
+    ctx.scale(scale, scale);
+
+    // 外环轨道
+    ctx.strokeStyle = 'rgba(69,200,255,0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 78, 32, -0.22, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // LJ 矢量图形
+    const gradLJ = ctx.createLinearGradient(-45, -45, 45, 45);
+    gradLJ.addColorStop(0, '#0066FF');
+    gradLJ.addColorStop(0.55, '#00B8F0');
+    gradLJ.addColorStop(1, '#45C8FF');
+    ctx.fillStyle = gradLJ;
+    // L
+    ctx.beginPath();
+    ctx.moveTo(-36, -34); ctx.lineTo(-18, -34); ctx.lineTo(-26, 12);
+    ctx.lineTo(-4, 12); ctx.lineTo(-8, 26); ctx.lineTo(-44, 26); ctx.closePath(); ctx.fill();
+    // J
+    ctx.beginPath();
+    ctx.moveTo(8, -24); ctx.lineTo(26, -24); ctx.lineTo(14, 26);
+    ctx.quadraticCurveTo(8, 42, -10, 38); ctx.lineTo(-7, 26);
+    ctx.quadraticCurveTo(0, 28, 2, 18); ctx.closePath(); ctx.fill();
+    // 中心光学球点
+    ctx.fillStyle = '#45C8FF';
+    ctx.beginPath(); ctx.arc(-6, -4, 6.5, 0, Math.PI * 2); ctx.fill();
+    // 右上像素块
+    ctx.fillStyle = '#45C8FF'; ctx.fillRect(24, -40, 7, 7);
+    ctx.fillStyle = '#00B8F0'; ctx.fillRect(34, -36, 5, 5);
+    ctx.fillStyle = '#50B848'; ctx.fillRect(29, -29, 5, 5);
+
+    ctx.fillStyle = '#F4F7FC';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('灵鉴智能科技（江阴）有限公司', 0, 66);
+    ctx.fillStyle = '#45C8FF';
+    ctx.font = '10px monospace';
+    ctx.fillText('LINGJIAN INTELLIGENT TECHNOLOGY', 0, 82);
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
+ * 5. P02 人工目检 vs AI光学放大对比动画
+ * ============================================================================ */
+let p02Time = 0;
+function renderP02(dt) {
+  if (currentSlide !== 1) return;
+  const res = fitCanvas(document.getElementById('canvas-p02'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  if (!globalPaused) p02Time += dt;
+
+  ctx.clearRect(0, 0, w, h);
+  const mid = w * 0.5;
+
+  // 中线分割
+  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.beginPath(); ctx.moveTo(mid, 12); ctx.lineTo(mid, h - 12); ctx.stroke();
+
+  // 左半区：人工目检与微小缺陷易漏检示意
+  ctx.fillStyle = '#FCA5A5';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('人工目检：尺度主观 · 疲劳漏检', 16, 24);
+
+  const lcx = mid * 0.5, lcy = h * 0.54;
+  ctx.strokeStyle = '#64748B'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(lcx, lcy, 36, 0, Math.PI * 2); ctx.stroke();
+  // 极细微裂纹（人眼难辨）
+  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(lcx + 30, lcy - 10); ctx.lineTo(lcx + 41, lcy - 5); ctx.stroke();
+  // 晃动的视线焦点
+  const eyeX = lcx + Math.sin(p02Time * 2.1) * 28;
+  const eyeY = lcy + Math.cos(p02Time * 1.7) * 20;
+  ctx.strokeStyle = 'rgba(239,68,68,0.5)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(eyeX, eyeY, 16, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#94A3B8'; ctx.font = '11px monospace';
+  ctx.fillText('漏检风险: HIGH', 16, h - 16);
+
+  // 右半区：AI光学放大锁定 + 标准化判定
+  ctx.fillStyle = '#6EE766';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('AI光学检测：微米放大 · 精准锁定', mid + 16, 24);
+
+  const rcx = mid + (w - mid) * 0.5, rcy = h * 0.54;
+  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(rcx, rcy, 36, 0, Math.PI * 2); ctx.stroke();
+
+  // 蓝色扫描线
+  const sy = rcy - 44 + ((p02Time * 42) % 88);
+  ctx.strokeStyle = 'rgba(69,200,255,0.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(rcx - 46, sy); ctx.lineTo(rcx + 46, sy); ctx.stroke();
+
+  // 红色AI锁定框 + 放大圈
+  ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 1.8;
+  ctx.strokeRect(rcx + 25, rcy - 16, 20, 18);
+  ctx.fillStyle = '#EF4444'; ctx.font = '10px monospace';
+  ctx.fillText('CRACK_NG', rcx + 16, rcy - 22);
+  ctx.fillStyle = '#50B848'; ctx.font = '11px monospace';
+  ctx.fillText('标准固化 · 数据留档', mid + 16, h - 16);
+}
+
+/* ============================================================================
+ * 6. P03 六大核心能力生态交互
+ * ============================================================================ */
+const CAPABILITIES = [
+  {
+    badge: 'CAPABILITY 01',
+    title: '工业光学成像',
+    desc: '根据检测对象材质、反光特性、精度与节拍，协同配置海康机器人、Basler、Allied Vision、Teledyne等工业相机、双远心镜头与定制组合照明方案，确保源头成像清晰稳定。',
+    points: ['协同配置2D相机、3D激光轮廓仪与结构光', '平行轮廓光、环形光、三色AOI及同轴光定制', '解决曲率形变、反光干扰与低对比度难题']
+  },
+  {
+    badge: 'CAPABILITY 02',
+    title: 'AI深度学习',
+    desc: '基于自研DeepTrain Platform深度训练平台，从海量产品图像中自主学习复杂缺陷特征，解决传统规则算法难以应对的低对比度砂眼、裂纹、异常纹理等难题。',
+    points: ['支持目标检测、实例分割、图像分类与字符识别', '内置自动标注/魔棒标注与独立样本验证评估', '支持模型导出与现场推理服务部署迭代']
+  },
+  {
+    badge: 'CAPABILITY 03',
+    title: '传统视觉规则算法',
+    desc: '依托自研CVision通用视觉平台，沉淀大量橡胶、复合材料、粉末冶金等行业规则算法库，与AI形成互补，满足高精度几何特征与确定性规则检测需求。',
+    points: ['形状/灰度/模板匹配/Blob/连通域/边缘处理', '20:1亚像素边缘拟合与最小二乘回归去毛刺', '毫秒级稳定运算，支持灵活参数定制']
+  },
+  {
+    badge: 'CAPABILITY 04',
+    title: '2D/3D精密测量',
+    desc: '覆盖从实验室快速闪测、大行程CNC影像测量到产线3D线激光点云轮廓测量的全谱系计量能力，确保复杂尺寸与形位公差精确可控。',
+    points: ['一键式闪测仪：Ø100mm视野批量自动测量', '龙门式影像仪：500×600×200mm四轴CNC测量', '3D线激光：高度段差、平面度与空间定位']
+  },
+  {
+    badge: 'CAPABILITY 05',
+    title: '自动化设备集成',
+    desc: '具备非标自动化机械设计、运动控制与机器人手眼标定能力，将视觉系统与振动盘上料、玻璃转盘、机械手抓取及多通道分选机构无缝融合。',
+    points: ['高精度振动盘/提升机整列与双玻璃盘输送', 'NACHI等机械手引导多角度拍摄与分拣', 'OK/尺寸NG/瑕疵NG/待复检自动分类出料']
+  },
+  {
+    badge: 'CAPABILITY 06',
+    title: '质量数据管理',
+    desc: '让每一次视觉检测都不止输出OK/NG标志，而是沉淀为支撑企业“智改数转”的数字化质量资产，助力生产工艺追溯与持续改善。',
+    points: ['批次良率趋势、缺陷Pareto分布与SPC分析', '支持Excel/Word报表与CSV原始明细导出', '按项目配置对接PLC、MES、ERP、QMS系统']
+  }
+];
+
+function selectCapability(idx) {
+  const c = CAPABILITIES[idx];
+  document.getElementById('cap-badge').textContent = c.badge;
+  document.getElementById('cap-title').textContent = c.title;
+  document.getElementById('cap-desc').textContent = c.desc;
+  document.getElementById('cap-points').innerHTML = c.points.map(p =>
+    `<div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">• ${p}</div>`
+  ).join('');
+
+  // 高亮SVG节点边框
+  document.querySelectorAll('#svg-ecosystem .eco-node rect').forEach((rect, i) => {
+    rect.setAttribute('stroke', i === idx ? '#45C8FF' : 'rgba(69,200,255,0.35)');
+    rect.setAttribute('stroke-width', i === idx ? '2.5' : '1.5');
+  });
+}
+
+/* ============================================================================
+ * 7. P05 一键式闪测仪 动态测量仿真
+ * ============================================================================ */
+let flashAnimT = 0; // 0 -> 1
+function triggerFlashMeasure() {
+  flashAnimT = 0;
+  document.getElementById('flash-status').textContent = '双远心光束扫描定位中...';
+  document.getElementById('flash-status').className = 'text-xs font-mono text-sky-400';
+}
+
+const FLASH_PARTS = [
+  { id: 'Part-01', x: 0.28, y: 0.42, rot: 0.35, od: '14.824 mm', idd: '6.531 mm', ang: '90.02°', status: 'OK' },
+  { id: 'Part-02', x: 0.68, y: 0.36, rot: -0.48, od: '14.819 mm', idd: '6.528 mm', ang: '89.96°', status: 'OK' },
+  { id: 'Part-03', x: 0.50, y: 0.72, rot: 0.15, od: '14.912 mm', idd: '6.535 mm', ang: '90.15°', status: 'NG' }
+];
+
+function renderP05(dt) {
+  if (currentSlide !== 4) return;
+  const res = fitCanvas(document.getElementById('canvas-p05'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  if (!globalPaused && flashAnimT < 1) {
+    flashAnimT = Math.min(1, flashAnimT + dt * 0.45);
+    if (flashAnimT >= 1) {
+      document.getElementById('flash-status').textContent = '完成批量测量 · 3件同步判定 (演示值)';
+      document.getElementById('flash-status').className = 'text-xs font-mono text-emerald-400';
+    }
+  }
+
+  ctx.clearRect(0, 0, w, h);
+
+  // 圆形 Ø100mm 双远心视野区域
+  const cx = w * 0.5, cy = h * 0.5, fovR = Math.min(w, h) * 0.44;
+  ctx.fillStyle = '#0F172A';
+  ctx.beginPath(); ctx.arc(cx, cy, fovR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(69,200,255,0.4)'; ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 视野标尺文字
+  ctx.fillStyle = 'rgba(148,163,184,0.6)'; ctx.font = '10px monospace';
+  ctx.fillText('FOV: Ø100 mm TELECENTRIC', 12, 18);
+
+  // 绘制任意摆放的3个精密金属件
+  FLASH_PARTS.forEach((p, idx) => {
+    const px = w * p.x, py = h * p.y;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(p.rot);
+    // 零件轮廓
+    ctx.fillStyle = '#1E293B';
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-34, -22, 68, 44, 6);
+    ctx.fill(); ctx.stroke();
+    // 内孔
+    ctx.fillStyle = '#080D18';
+    ctx.beginPath(); ctx.arc(-14, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(16, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 阶段2: 模板匹配绿框与测量线动态绘制
+    if (flashAnimT > 0.35) {
+      const mAlpha = Math.min(1, (flashAnimT - 0.35) * 2.5);
+      ctx.globalAlpha = mAlpha;
+      const isOk = p.status === 'OK';
+      ctx.strokeStyle = isOk ? '#50B848' : '#EF4444';
+      ctx.lineWidth = 1.4;
+      // 轮廓识别框
+      ctx.strokeRect(-38, -26, 76, 52);
+
+      // 中心距尺寸标注线
+      ctx.strokeStyle = '#45C8FF';
+      ctx.beginPath();
+      ctx.moveTo(-14, -15); ctx.lineTo(16, -15);
+      ctx.moveTo(-14, 0); ctx.lineTo(-14, -18);
+      ctx.moveTo(16, 0); ctx.lineTo(16, -18);
+      ctx.stroke();
+
+      ctx.fillStyle = isOk ? '#6EE766' : '#FCA5A5';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(`${p.id}: ${p.status}`, -36, -30);
+    }
+    ctx.restore();
+  });
+
+  // 阶段1: 蓝色平行光束扫过视野
+  if (flashAnimT < 0.55) {
+    const beamY = cy - fovR + (flashAnimT / 0.55) * (fovR * 2);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, fovR, 0, Math.PI * 2); ctx.clip();
+    const grad = ctx.createLinearGradient(0, beamY - 25, 0, beamY + 5);
+    grad.addColorStop(0, 'rgba(0,184,240,0)');
+    grad.addColorStop(1, 'rgba(69,200,255,0.65)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - fovR, beamY - 25, fovR * 2, 30);
+    ctx.restore();
+  }
+
+  // 同步更新右侧结果列表
+  const listEl = document.getElementById('flash-results-list');
+  if (flashAnimT > 0.55) {
+    listEl.innerHTML = FLASH_PARTS.map(p => `
+      <div class="p-2 rounded bg-slate-950 border ${p.status === 'OK' ? 'border-emerald-500/30' : 'border-rose-500/40'}">
+        <div class="flex justify-between font-bold ${p.status === 'OK' ? 'text-emerald-400' : 'text-rose-400'}">
+          <span>${p.id}</span><span>${p.status}</span>
+        </div>
+        <div class="text-slate-300 mt-0.5">外距:${p.od} · 孔:${p.idd}</div>
+        <div class="text-slate-400">夹角:${p.ang}</div>
+      </div>
+    `).join('');
+  } else {
+    listEl.innerHTML = `<div class="text-sky-400 py-6 text-center">正在提取20:1亚像素边缘特征...</div>`;
+  }
+}
+
+/* ============================================================================
+ * 8. P06 龙门式影像测量仪 2.5D/CNC路径原理动画
+ * ============================================================================ */
+let gantryRunning = true, gantryT = 0;
+function toggleGantryAnim() {
+  gantryRunning = !gantryRunning;
+  document.getElementById('btn-gantry-toggle').textContent = gantryRunning ? '暂停 CNC 路径' : '继续 CNC 路径';
+}
+
+function renderP06(dt) {
+  if (currentSlide !== 5) return;
+  const res = fitCanvas(document.getElementById('canvas-p06'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  if (!globalPaused && gantryRunning) gantryT += dt * 0.55;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // 2.5D 花岗岩底座与玻璃工作台
+  const bx = w * 0.14, by = h * 0.42, bw = w * 0.72, bh = h * 0.44;
+  // 花岗岩侧边阴影
+  ctx.fillStyle = '#1E293B';
+  ctx.fillRect(bx, by + bh * 0.85, bw, 18);
+  // 工作台面
+  ctx.fillStyle = '#0F172A';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.fillRect(bx, by, bw, bh * 0.85);
+  ctx.strokeRect(bx, by, bw, bh * 0.85);
+
+  // 精密玻璃工作区
+  const gx = bx + 28, gy = by + 18, gw = bw - 56, gh = bh * 0.85 - 36;
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.strokeStyle = 'rgba(69, 200, 255, 0.35)';
+  ctx.fillRect(gx, gy, gw, gh);
+  ctx.strokeRect(gx, gy, gw, gh);
+
+  // 大尺寸待测板件（5个测量目标点）
+  const pts = [
+    { x: gx + gw * 0.2, y: gy + gh * 0.25 },
+    { x: gx + gw * 0.8, y: gy + gh * 0.25 },
+    { x: gx + gw * 0.8, y: gy + gh * 0.75 },
+    { x: gx + gw * 0.2, y: gy + gh * 0.75 },
+    { x: gx + gw * 0.5, y: gy + gh * 0.5 }
+  ];
+  ctx.fillStyle = '#1E293B';
+  ctx.fillRect(gx + gw * 0.12, gy + gh * 0.15, gw * 0.76, gh * 0.70);
+
+  // 绘制CNC路径虚线
+  ctx.strokeStyle = 'rgba(80, 184, 72, 0.55)';
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+  ctx.closePath(); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 计算当前Z轴测头位置（沿多点平滑插值）
+  const seg = Math.floor(gantryT) % pts.length;
+  const nxt = (seg + 1) % pts.length;
+  const frac = gantryT - Math.floor(gantryT);
+  const headX = pts[seg].x + (pts[nxt].x - pts[seg].x) * frac;
+  const headY = pts[seg].y + (pts[nxt].y - pts[seg].y) * frac;
+
+  // 绘制移动桥架（Y向移动）
+  const bridgeY = headY - 36;
+  ctx.fillStyle = '#E2E8F0';
+  ctx.fillRect(bx - 6, bridgeY - 22, bw + 12, 24);
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(bx + 10, bridgeY - 18, bw - 20, 16);
+
+  // 绘制Z轴光学测量头（X向随动）
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillRect(headX - 18, bridgeY - 46, 36, 56);
+  ctx.fillStyle = '#00B8F0';
+  ctx.fillRect(headX - 3, bridgeY - 38, 6, 28);
+  // 5环8区LED环形光斑
+  ctx.fillStyle = 'rgba(69,200,255,0.28)';
+  ctx.beginPath(); ctx.arc(headX, headY, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#45C8FF'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(headX, headY, 8, 0, Math.PI * 2); ctx.stroke();
+
+  // 标记各检测点
+  pts.forEach((pt, i) => {
+    ctx.fillStyle = i <= seg ? '#50B848' : '#94A3B8';
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 坐标轴图例
+  ctx.fillStyle = '#45C8FF'; ctx.font = '11px monospace';
+  ctx.fillText('X: 0–500mm   Y: 0–600mm   Z: 0–200mm   (0.5μm 光栅尺)', 14, 22);
+
+  // 更新右上角坐标读数
+  const mmX = (((headX - gx) / gw) * 500).toFixed(2);
+  const mmY = (((headY - gy) / gh) * 600).toFixed(2);
+  const mmZ = (45 + Math.sin(gantryT * 3) * 1.5).toFixed(2);
+  document.getElementById('gantry-coords').textContent = `X: ${mmX}  Y: ${mmY}  Z: ${mmZ} mm`;
+}
+
+/* ============================================================================
+ * 9. P07 密封件四视角工位检测交互
+ * ============================================================================ */
+let sealViewIdx = 0;
+const SEAL_VIEWS = [
+  { title: '上表面工位：几何尺寸与表面瑕疵', metrics: '内径: 6.5307 mm · 外径: 14.8254 mm\n同心度: 0.0732 · 发现局部表面异常 (NG)', desc: '校正表面曲率造成的物理光学形变，同步完成内径、外径、同心度测量及飞边、缺胶、裂纹识别。' },
+  { title: '下表面工位：对称玻璃盘背向检测', metrics: '内径: 7.1248 mm · 外径: 14.6276 mm\n同心度: 0.2166 · 同心度超差判定 (NG)', desc: '依托对称双玻璃盘结构使A面与B面拥有一致照明与成像环境，避免翻转漏检。' },
+  { title: '内轮廓工位：内圈毛刺与微小裂纹', metrics: '平行轮廓背光成像 · 高对比度边缘\n标记疑似内径凹陷/毛刺缺陷框 (NG)', desc: '结合大景深与环形背光/斜射光，突出内壁边缘的细微缺损、气孔与分模线毛刺。' },
+  { title: '外轮廓工位：截面高度与外缘破损', metrics: '侧向特征读数: 0.9421\n外轮廓缺胶/台阶异常判定 (NG)', desc: '从侧向工位捕捉外缘轮廓与局部高度变化，识别外侧飞边、缺胶与异形朝向。' }
+];
+
+function selectSealView(idx) {
+  sealViewIdx = idx;
+  document.querySelectorAll('.seal-tab').forEach((btn, i) => {
+    btn.className = i === idx
+      ? 'seal-tab px-2.5 py-1 rounded-md text-xs bg-sky-500 text-slate-950 font-semibold cursor-pointer'
+      : 'seal-tab px-2.5 py-1 rounded-md text-xs bg-slate-800 text-slate-300 cursor-pointer';
+  });
+  const v = SEAL_VIEWS[idx];
+  document.getElementById('seal-view-title').textContent = v.title;
+  document.getElementById('seal-view-metrics').innerText = v.metrics;
+  document.getElementById('seal-view-desc').textContent = v.desc;
+  drawP07Canvas();
+}
+
+function drawP07Canvas() {
+  const res = fitCanvas(document.getElementById('canvas-p07'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.5;
+
+  if (sealViewIdx === 3) {
+    // 侧向轮廓示意
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(cx - 56, cy + 25); ctx.lineTo(cx + 56, cy + 25);
+    ctx.lineTo(cx + 46, cy - 12); ctx.lineTo(cx - 46, cy - 12); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(cx - 28, cy - 26, 56, 14);
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 32, cy - 16, 20, 22);
+    ctx.fillStyle = '#FCA5A5'; ctx.font = '10px monospace';
+    ctx.fillText('0.9421 NG', cx - 60, cy - 36);
+  } else {
+    // 环形表面/背光图
+    if (sealViewIdx === 2) {
+      const grad = ctx.createRadialGradient(cx, cy, 24, cx, cy, 70);
+      grad.addColorStop(0, '#0F172A'); grad.addColorStop(0.5, '#1E293B'); grad.addColorStop(1, '#F8FAFC');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, 66, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = sealViewIdx === 1 ? '#64748B' : '#475569';
+    ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.stroke();
+    // 绿色拟合圆
+    ctx.strokeStyle = '#50B848'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, 53, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 31, 0, Math.PI * 2); ctx.stroke();
+    // 红色缺陷识别框
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 1.8;
+    ctx.strokeRect(cx - 38, cy - 8, 16, 18);
+  }
+}
+
+/* ============================================================================
+ * 10. P08 密封件全自动视觉检测系统 实时产线仿真动画
+ * ============================================================================ */
+let lineRunning = true;
+let lineParts = [];
+let spawnTimer = 0;
+let lineStats = { total: 120, ok: 115, appNg: 3, dimNg: 2 };
+
+function toggleLineSim() {
+  lineRunning = !lineRunning;
+  document.getElementById('btn-line-play').textContent = lineRunning ? '⏸ 暂停仿真' : '▶ 继续仿真';
+}
+function resetLineSim() {
+  lineStats = { total: 0, ok: 0, appNg: 0, dimNg: 0 };
+  lineParts = [];
+  updateLineStatsUI();
+}
+function injectDefectPart() {
+  const types = ['APP_NG', 'DIM_NG'];
+  const chosen = types[Math.floor(Math.random() * types.length)];
+  lineParts.push({ angle: -Math.PI * 0.85, type: chosen, state: 'ON_DISC', chuteY: 0, inspected: false });
+}
+
+function updateLineStatsUI() {
+  document.getElementById('cnt-total').textContent = lineStats.total;
+  document.getElementById('cnt-ok').textContent = lineStats.ok;
+  document.getElementById('cnt-app-ng').textContent = lineStats.appNg;
+  document.getElementById('cnt-dim-ng').textContent = lineStats.dimNg;
+  const y = lineStats.total > 0 ? ((lineStats.ok / lineStats.total) * 100).toFixed(1) : '100.0';
+  document.getElementById('sim-yield').textContent = `良率 ${y}%`;
+}
+updateLineStatsUI();
+
+function renderP08(dt) {
+  if (currentSlide !== 7) return;
+  const res = fitCanvas(document.getElementById('canvas-p08'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+
+  if (!globalPaused && lineRunning) {
+    spawnTimer += dt;
+    if (spawnTimer > 1.15) {
+      spawnTimer = 0;
+      const r = Math.random();
+      const type = r < 0.86 ? 'OK' : (r < 0.94 ? 'APP_NG' : 'DIM_NG');
+      lineParts.push({ angle: -Math.PI * 0.85, type, state: 'ON_DISC', chuteProgress: 0, inspected: false });
+    }
+  }
+
+  ctx.clearRect(0, 0, w, h);
+
+  const discX = w * 0.42, discY = h * 0.52, discR = Math.min(w, h) * 0.34;
+
+  // 1. 左侧振动盘/供料轨
+  ctx.fillStyle = '#1E293B';
+  ctx.strokeStyle = '#475569';
+  ctx.beginPath(); ctx.arc(w * 0.11, h * 0.35, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#94A3B8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('振动盘上料', w * 0.11, h * 0.35 + 4);
+  // 导轨
+  ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(w * 0.15, h * 0.35); ctx.lineTo(discX - discR * 0.88, h * 0.35); ctx.stroke();
+
+  // 2. 中央透明玻璃转盘
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.strokeStyle = 'rgba(69, 200, 255, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(discX, discY, discR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(discX, discY, discR * 0.55, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#64748B'; ctx.font = '11px sans-serif';
+  ctx.fillText('双玻璃转盘', discX, discY + 4);
+
+  // 3. 4个视觉采集工位（上/下/内/外）
+  const stations = [
+    { ang: -Math.PI * 0.5, label: 'CAM1 上表面' },
+    { ang: -Math.PI * 0.15, label: 'CAM2 下表面' },
+    { ang: Math.PI * 0.2, label: 'CAM3 内/外轮廓' }
+  ];
+  stations.forEach(st => {
+    const sx = discX + Math.cos(st.ang) * (discR * 0.78);
+    const sy = discY + Math.sin(st.ang) * (discR * 0.78);
+    ctx.fillStyle = '#0F172A'; ctx.strokeStyle = '#00B8F0'; ctx.lineWidth = 1.5;
+    ctx.fillRect(sx - 12, sy - 12, 24, 24); ctx.strokeRect(sx - 12, sy - 12, 24, 24);
+    ctx.fillStyle = '#45C8FF'; ctx.font = '9px monospace';
+    ctx.fillText(st.label, sx, sy - 16);
+  });
+
+  // 4. 右侧分选通道（OK / 外观NG / 尺寸NG与待检）
+  const chutes = [
+    { y: h * 0.24, label: 'OK 合格通道', color: '#50B848', key: 'OK' },
+    { y: h * 0.52, label: '外观不良 NG', color: '#EF4444', key: 'APP_NG' },
+    { y: h * 0.80, label: '尺寸/复检 NG', color: '#F59E0B', key: 'DIM_NG' }
+  ];
+  chutes.forEach(c => {
+    ctx.fillStyle = 'rgba(15,23,42,0.9)';
+    ctx.strokeStyle = c.color; ctx.lineWidth = 1.5;
+    ctx.fillRect(w * 0.75, c.y - 18, w * 0.21, 36);
+    ctx.strokeRect(w * 0.75, c.y - 18, w * 0.21, 36);
+    ctx.fillStyle = c.color; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(c.label, w * 0.765, c.y + 4);
+  });
+
+  // 5. 更新并绘制每个密封圈工件
+  ctx.textAlign = 'center';
+  for (let i = lineParts.length - 1; i >= 0; i--) {
+    const p = lineParts[i];
+    if (!globalPaused && lineRunning) {
+      if (p.state === 'ON_DISC') {
+        p.angle += dt * 0.95;
+        // 经过检测工位时触发统计与右侧放大图联动
+        if (!p.inspected && p.angle > Math.PI * 0.25) {
+          p.inspected = true;
+          lineStats.total++;
+          if (p.type === 'OK') lineStats.ok++;
+          else if (p.type === 'APP_NG') lineStats.appNg++;
+          else lineStats.dimNg++;
+          updateLineStatsUI();
+
+          // 更新放大窗口与事件文本
+          const vEl = document.getElementById('zoom-verdict');
+          const topBox = document.getElementById('z-top-box');
+          const outBox = document.getElementById('z-out-box');
+          if (p.type === 'OK') {
+            vEl.textContent = 'OK 合格'; vEl.className = 'tag-pill tag-ok text-[10px]';
+            topBox.setAttribute('opacity', '0'); outBox.setAttribute('opacity', '0');
+            document.getElementById('line-last-event').textContent = '判定 OK → 分选至合格通道';
+          } else if (p.type === 'APP_NG') {
+            vEl.textContent = '外观 NG'; vEl.className = 'tag-pill tag-ng text-[10px]';
+            topBox.setAttribute('opacity', '1'); outBox.setAttribute('opacity', '0');
+            document.getElementById('line-last-event').textContent = 'AI标记表面瑕疵 → 剔除至外观NG';
+          } else {
+            vEl.textContent = '尺寸 NG'; vEl.className = 'tag-pill tag-demo text-[10px]';
+            topBox.setAttribute('opacity', '0'); outBox.setAttribute('opacity', '1');
+            document.getElementById('line-last-event').textContent = '测量超差 → 分选至尺寸/复检通道';
+          }
+        }
+        if (p.angle > Math.PI * 0.55) {
+          p.state = 'CHUTE';
+        }
+      } else {
+        p.chuteProgress += dt * 1.4;
+        if (p.chuteProgress >= 1) {
+          lineParts.splice(i, 1);
+          continue;
+        }
+      }
+    }
+
+    let px, py;
+    if (p.state === 'ON_DISC') {
+      px = discX + Math.cos(p.angle) * (discR * 0.78);
+      py = discY + Math.sin(p.angle) * (discR * 0.78);
+    } else {
+      const sx = discX + Math.cos(Math.PI * 0.55) * (discR * 0.78);
+      const sy = discY + Math.sin(Math.PI * 0.55) * (discR * 0.78);
+      const targetY = p.type === 'OK' ? h * 0.24 : (p.type === 'APP_NG' ? h * 0.52 : h * 0.80);
+      px = sx + (w * 0.75 - sx) * p.chuteProgress;
+      py = sy + (targetY - sy) * p.chuteProgress;
+    }
+
+    const color = !p.inspected ? '#94A3B8' : (p.type === 'OK' ? '#50B848' : (p.type === 'APP_NG' ? '#EF4444' : '#F59E0B'));
+    ctx.strokeStyle = color; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+/* ============================================================================
+ * 11. P09 DeepTrain 原图 / AI结果切换演示
+ * ============================================================================ */
+let aiOverlayOn = true;
+function toggleAiOverlay() {
+  aiOverlayOn = !aiOverlayOn;
+  document.getElementById('btn-ai-toggle').textContent = aiOverlayOn
+    ? '当前：AI检测结果（点击切回原图）'
+    : '当前：原始采集图像（点击开启AI结果）';
+  document.getElementById('ai-mode-badge').textContent = aiOverlayOn
+    ? 'AI 识别框 & 缺陷分割遮罩开启'
+    : '原始光学采集图（无AI叠加）';
+  drawP09Canvas();
+}
+
+function drawP09Canvas() {
+  const res = fitCanvas(document.getElementById('canvas-p09'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.52;
+  // 绘制模拟金属齿轮真实灰度纹理基底
+  ctx.fillStyle = '#0B0F17'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#64748B'; ctx.fillStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  const teeth = 18;
+  for (let i = 0; i < teeth * 2; i++) {
+    const ang = (i / (teeth * 2)) * Math.PI * 2;
+    const r = i % 2 === 0 ? 92 : 76;
+    const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0B0F17';
+  ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // 表面细微划痕与砂眼缺陷（原图状态可见但极易忽略）
+  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(cx - 25, cy - 66); ctx.lineTo(cx + 8, cy - 58); ctx.stroke(); // 齿面划痕
+  ctx.fillStyle = '#1E293B';
+  ctx.beginPath(); ctx.arc(cx + 58, cy - 22, 4.5, 0, Math.PI * 2); ctx.fill(); // 砂眼
+
+  if (aiOverlayOn) {
+    // 1. 齿顶暗点检测框
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 32, cy - 76, 48, 26);
+    ctx.fillStyle = 'rgba(239,68,68,0.22)';
+    ctx.fillRect(cx - 32, cy - 76, 48, 26);
+    ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 11px monospace';
+    ctx.fillText('划痕/暗点 [NG]', cx - 32, cy - 82);
+
+    // 2. 分割遮罩（砂眼）
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 48, cy - 32, 22, 22);
+    ctx.fillStyle = 'rgba(245,158,11,0.35)';
+    ctx.beginPath(); ctx.arc(cx + 58, cy - 22, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FCD34D';
+    ctx.fillText('砂眼分割 [NG]', cx + 48, cy - 38);
+
+    // 3. 字符/齿距合格区
+    ctx.strokeStyle = '#50B848'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - 60, cy + 46, 120, 32);
+    ctx.fillStyle = '#6EE766';
+    ctx.fillText('齿距分布规律: 合格', cx - 54, cy + 92);
+  }
+}
+
+/* ============================================================================
+ * 12. P10 一键式测量软件 7步高亮交互
+ * ============================================================================ */
+let currentSwStep = 0;
+function setSwStep(idx) {
+  currentSwStep = idx;
+  document.querySelectorAll('.sw-step-btn').forEach((btn, i) => {
+    btn.className = i === idx
+      ? 'sw-step-btn p-1.5 rounded bg-sky-500 text-slate-950 font-bold cursor-pointer'
+      : 'sw-step-btn p-1.5 rounded bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer';
+  });
+
+  const mapIds = ['sw-panel-img', 'sw-panel-table', 'sw-panel-table', 'sw-panel-table', 'sw-panel-table', 'sw-panel-spc', 'sw-panel-hist'];
+  ['sw-panel-img', 'sw-panel-table', 'sw-panel-spc', 'sw-panel-hist'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.borderColor = (id === mapIds[idx]) ? '#45C8FF' : 'rgba(69,200,255,0.16)';
+  });
+}
+function stepSoftwareHighlight() {
+  setSwStep((currentSwStep + 1) % 7);
+}
+
+/* ============================================================================
+ * 13. P11 2D与3D激光扫描点云原理动画
+ * ============================================================================ */
+let p11Time = 0;
+function renderP11(dt) {
+  if (currentSlide !== 10) return;
+  if (!globalPaused) p11Time += dt;
+
+  // 左侧 2D 成像示意
+  const res2 = fitCanvas(document.getElementById('canvas-p11-2d'));
+  if (res2) {
+    const { ctx, w, h } = res2;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.52;
+    ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.5;
+    ctx.fillRect(cx - 70, cy - 35, 140, 70); ctx.strokeRect(cx - 70, cy - 35, 140, 70);
+    // 2D 平面特征：圆孔与字符OCR框
+    ctx.strokeStyle = '#45C8FF';
+    ctx.beginPath(); ctx.arc(cx - 35, cy, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#50B848';
+    ctx.strokeRect(cx - 4, cy - 16, 56, 32);
+    ctx.fillStyle = '#6EE766'; ctx.font = '11px monospace';
+    ctx.fillText('LOT:2026-A', cx, cy + 4);
+    ctx.fillStyle = '#45C8FF'; ctx.font = '10px monospace';
+    ctx.fillText('D=12.04mm', cx - 64, cy - 22);
+  }
+
+  // 右侧 3D 线激光扫描与点云逐步生成示意
+  const res3 = fitCanvas(document.getElementById('canvas-p11-3d'));
+  if (res3) {
+    const { ctx, w, h } = res3;
+    ctx.clearRect(0, 0, w, h);
+    const scanProgress = (p11Time * 0.35) % 1;
+    const cols = 32, rows = 14;
+    const startX = w * 0.16, spanX = w * 0.68, baseY = h * 0.62;
+
+    // 逐步生成伪3D高度点云网格
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const normC = c / cols;
+        if (normC > scanProgress) continue;
+        // 模拟台阶与Pin针高度地形
+        const isPin = (c > 8 && c < 14 && r > 4 && r < 10) || (c > 19 && c < 25 && r > 4 && r < 10);
+        const zH = isPin ? 28 : 4;
+        const isoX = startX + normC * spanX + (r - rows / 2) * 3.5;
+        const isoY = baseY + (r - rows / 2) * 5.2 - zH;
+
+        ctx.fillStyle = isPin ? '#45C8FF' : '#50B848';
+        ctx.fillRect(isoX, isoY, 2.5, 2.5);
+      }
+    }
+
+    // 线激光光幕
+    const lx = startX + scanProgress * spanX;
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lx, 18); ctx.lineTo(lx + 18, h * 0.72); ctx.stroke();
+
+    ctx.fillStyle = '#45C8FF'; ctx.font = '10px monospace';
+    ctx.fillText('Z_HEIGHT: +2.45mm  COPLANARITY: 0.012mm', 12, 20);
+  }
+}
+
+/* ============================================================================
+ * 14. P12 五大行业应用案例展厅 + 放大查看
+ * ============================================================================ */
+let activeCaseIdx = 0;
+const CASES = [
+  {
+    title: '案例一：橡胶密封件全自动视觉检测',
+    badge: '橡塑密封',
+    target: '橡胶O型圈、密封垫、汽车橡胶零部件及部分异形件',
+    problem: '飞边、缺胶、裂纹、气孔等微小外观瑕疵，以及内径、外径、同心度尺寸偏差，人工筛查漏检率高且耗时耗力。',
+    solution: '配备高精度振动盘/提升机与对称双玻璃盘，多工位相机结合AI与规则算法，自动分离OK、尺寸NG、瑕疵NG及待复检通道。',
+    value: '实现连续化在线全检，替代传统人工目视筛选，统一检验尺度并沉淀批次缺陷趋势。',
+    sourceNote: '依据资料《高性能密封件全自动视觉检测系统》及《智造服务》P9制作原理示意'
+  },
+  {
+    title: '案例二：金属齿轮表面缺陷AI检测',
+    badge: '金属加工',
+    target: '汽车及精密传动金属齿轮表面（齿面、端面、齿根）',
+    problem: '金属表面反光复杂，砂眼、细微裂纹等缺陷对比度极低，传统固定阈值算法极易产生误报或漏检。',
+    solution: '通过机械手（如NACHI）引导对齿轮进行多角度拍摄，融合定制组合光源与DeepTrain深度学习算法，定位砂眼、裂纹并统计合格/不合格数。',
+    value: '大幅降低微小表面缺陷漏检风险，从“全表面人工目寻”转变为“AI标出疑似位置后精准复核”。',
+    sourceNote: '依据资料《智造服务》P10（齿轮表面缺陷检测系统及NACHI机械手方案）绘制示意'
+  },
+  {
+    title: '案例三：汽车差速器螺栓涂胶质量检测',
+    badge: '汽车零部件',
+    target: '变速箱差速器螺栓涂胶轨迹',
+    problem: '若缺胶、断胶件漏检装车将带来螺栓松动脱落的安全隐患；此前工厂传统阈值视觉传感器对断胶漏检严重，且调参繁琐。',
+    solution: '采用相机+光源+三棱镜避让/拍照机构与AI算法结合，精确检测胶水宽度（标准2–3mm，接头处2–4mm）与连续性，稳定拦截断胶。',
+    value: '解决传统传感器断胶漏检痛点，减少繁琐人工调参停机，保障关键总成装配安全性。',
+    sourceNote: '依据资料《智造服务》P12（差速器螺栓涂胶宽度与断胶检测）绘制示意'
+  },
+  {
+    title: '案例四：PCBA表面焊点AOI缺陷检测',
+    badge: '半导体/电子',
+    target: 'PCBA电路板焊点与元器件焊盘',
+    problem: '焊点空洞、少锡、缺锡等微观缺陷在高速贴片产线上难以通过人工稳定排查，直接影响电性能与可靠性。',
+    solution: '基于AOI三色光源光学成像凸显焊锡三维倾角反射特征，结合AI分类与定位算法快速检出实测空洞及少锡/缺锡不良。',
+    value: '资料实测案例数据参考：准确率 >99%，单张检测速度 0.07s（最终指标按具体板卡样件测试确认）。',
+    sourceNote: '依据资料《智造服务》P11（PCBA三色光源AOI焊点空洞/少锡/缺锡检测）绘制示意'
+  },
+  {
+    title: '案例五：3C电子拆解零部件自动识别筛选',
+    badge: '3C电子回收',
+    target: '手机拆解后的主板、前后置摄像头、扬声器、卡槽、转子马达等十余类零件',
+    problem: '废弃设备拆解后零件形态大小各异、堆叠混杂，人工分类识别效率低下且易错分。',
+    solution: '零件投入振动盘分离成单个后经传送带输送，AI视觉快速识别类别（mainboard、rear_camera、card_slot等），引导机械手自动分选归类。',
+    value: '显著提高多品类小尺寸3C零部件的分拣自动化程度与分类准确性。',
+    sourceNote: '依据资料《智造服务》P11（手机零部件振动盘分离与机械手分选）绘制示意'
+  }
+];
+
+function selectCase(idx) {
+  activeCaseIdx = idx;
+  document.querySelectorAll('.case-tab').forEach((btn, i) => {
+    btn.className = i === idx
+      ? 'case-tab px-3 py-1.5 rounded-lg text-xs bg-sky-500 text-slate-950 font-semibold cursor-pointer'
+      : 'case-tab px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 cursor-pointer';
+  });
+  const c = CASES[idx];
+  document.getElementById('case-title').textContent = c.title;
+  document.getElementById('case-badge').textContent = c.badge;
+  document.getElementById('case-target').textContent = c.target;
+  document.getElementById('case-problem').textContent = c.problem;
+  document.getElementById('case-solution').textContent = c.solution;
+  document.getElementById('case-value').textContent = c.value;
+  document.getElementById('case-source-note').textContent = c.sourceNote;
+  drawP12Canvas();
+}
+
+function renderCaseVisual(canvasEl, idx) {
+  const res = fitCanvas(canvasEl);
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.5;
+
+  if (idx === 0) {
+    // 密封件
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 24;
+    ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#50B848'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 74, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 38, cy - 24, 28, 28);
+    ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 11px monospace';
+    ctx.fillText('飞边/缺胶 NG', cx + 18, cy - 32);
+  } else if (idx === 1) {
+    // 齿轮
+    ctx.strokeStyle = '#94A3B8'; ctx.fillStyle = '#1E293B'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      const r = i % 2 === 0 ? 82 : 68;
+      i === 0 ? ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#EF4444'; ctx.strokeRect(cx - 24, cy - 72, 42, 24);
+    ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 11px monospace';
+    ctx.fillText('表面暗点/砂眼 NG', cx - 42, cy - 80);
+  } else if (idx === 2) {
+    // 差速器涂胶圆环
+    ctx.strokeStyle = '#64748B'; ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.arc(cx, cy, 70, 0, Math.PI * 2); ctx.stroke();
+    // 涂胶轨迹（右上角故意留出断胶缺口）
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, cy, 70, 0.2, Math.PI * 1.85); ctx.stroke();
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 50, cy - 42, 34, 34);
+    ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 11px monospace';
+    ctx.fillText('断胶缺陷 NG (标准2-3mm)', cx + 12, cy - 50);
+  } else if (idx === 3) {
+    // PCBA 三色光源焊点
+    ctx.fillStyle = '#064E3B'; ctx.fillRect(cx - 100, cy - 55, 200, 110);
+    // 焊盘与IC
+    ctx.fillStyle = '#1E293B'; ctx.fillRect(cx - 45, cy - 25, 90, 50);
+    for (let k = -36; k <= 36; k += 18) {
+      ctx.fillStyle = k === 18 ? '#EF4444' : '#38BDF8';
+      ctx.fillRect(cx + k - 4, cy + 26, 8, 12);
+    }
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 8, cy + 20, 20, 24);
+    ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 11px monospace';
+    ctx.fillText('实测少锡/空洞 NG (0.07s/张)', cx - 72, cy + 68);
+  } else {
+    // 3C零部件分类
+    const parts = [
+      { x: cx - 80, y: cy - 20, w: 68, h: 42, name: 'mainboard 主板', c: '#50B848' },
+      { x: cx + 10, y: cy - 35, w: 46, h: 46, name: 'rear_camera 摄像头', c: '#45C8FF' },
+      { x: cx + 15, y: cy + 22, w: 54, h: 24, name: 'card_slot 卡槽', c: '#F59E0B' }
+    ];
+    parts.forEach(pt => {
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(pt.x, pt.y, pt.w, pt.h);
+      ctx.strokeStyle = pt.c; ctx.lineWidth = 1.8; ctx.strokeRect(pt.x, pt.y, pt.w, pt.h);
+      ctx.fillStyle = pt.c; ctx.font = '10px monospace';
+      ctx.fillText(pt.name, pt.x, pt.y - 5);
+    });
+  }
+}
+
+function drawP12Canvas() {
+  renderCaseVisual(document.getElementById('canvas-p12'), activeCaseIdx);
+}
+function openCaseLightbox() {
+  const c = CASES[activeCaseIdx];
+  document.getElementById('lightbox-title').textContent = c.title + '（放大检测示意）';
+  document.getElementById('lightbox-caption').textContent = c.solution + ' — ' + c.sourceNote;
+  document.getElementById('lightbox-modal').classList.remove('hidden');
+  requestAnimationFrame(() => renderCaseVisual(document.getElementById('canvas-lightbox'), activeCaseIdx));
+}
+
+/* ============================================================================
+ * 15. P13 质量数据与SPC统计动态图表（明确标注演示模拟数据）
+ * ============================================================================ */
+function animateP13KPIs() {
+  let step = 0;
+  const maxStep = 24;
+  const timer = setInterval(() => {
+    step++;
+    const ratio = step / maxStep;
+    document.getElementById('kpi-total').textContent = Math.round(12840 * ratio).toLocaleString();
+    document.getElementById('kpi-ok').textContent = Math.round(12695 * ratio).toLocaleString();
+    document.getElementById('kpi-ng').textContent = Math.round(145 * ratio).toLocaleString();
+    document.getElementById('kpi-yield').textContent = (98.87 * ratio).toFixed(2) + '%';
+    if (step >= maxStep) clearInterval(timer);
+  }, 24);
+  drawP13Trend();
+  drawP13Pareto();
+}
+
+function drawP13Trend() {
+  const res = fitCanvas(document.getElementById('canvas-p13-trend'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+  const data = [97.4, 98.1, 98.5, 98.2, 98.9, 99.1, 98.7, 99.0, 98.87];
+  const pad = 22;
+  ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+  ctx.beginPath(); ctx.moveTo(pad, h - pad); ctx.lineTo(w - 10, h - pad); ctx.stroke();
+
+  ctx.strokeStyle = '#45C8FF'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  data.forEach((val, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad - 18);
+    const y = h - pad - ((val - 96.5) / 3.5) * (h - pad * 2);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  data.forEach((val, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad - 18);
+    const y = h - pad - ((val - 96.5) / 3.5) * (h - pad * 2);
+    ctx.fillStyle = '#50B848';
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function drawP13Pareto() {
+  const res = fitCanvas(document.getElementById('canvas-p13-pareto'));
+  if (!res) return;
+  const { ctx, w, h } = res;
+  ctx.clearRect(0, 0, w, h);
+  const bars = [
+    { label: '飞边', val: 62, c: '#EF4444' },
+    { label: '缺胶', val: 38, c: '#F59E0B' },
+    { label: '裂纹', val: 25, c: '#00B8F0' },
+    { label: '超差', val: 20, c: '#8B5CF6' }
+  ];
+  const bw = (w - 40) / bars.length;
+  bars.forEach((b, i) => {
+    const bh = (b.val / 70) * (h - 40);
+    const x = 24 + i * bw;
+    const y = h - 22 - bh;
+    ctx.fillStyle = b.c;
+    ctx.fillRect(x, y, bw * 0.58, bh);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.label, x + bw * 0.29, h - 8);
+    ctx.fillText(b.val, x + bw * 0.29, y - 4);
+  });
+}
+
+/* ============================================================================
+ * 16. P14 六步交付时间轴交互 & P15 行动入口弹窗
+ * ============================================================================ */
+const TIMELINE_DATA = [
+  { title: '01 需求诊断 · 明确边界与现场条件', desc: '全面梳理被检产品的材质、尺寸范围、缺陷定义与图纸公差，结合产线节拍与安装空间评估光学与自动化可行性，不预设脱离现场的承诺。', deliver: '关键输入：产品实物、良品与典型不良品样本、检验标准与节拍要求' },
+  { title: '02 光学打样 · 相机/镜头/光源实测验证', desc: '在实验室使用真实客户样件搭建光学成像环境，验证2D双远心、多角度照明或3D线激光的点云与缺陷对比度效果。', deliver: '阶段交付物：光学打样成像报告、硬件选型建议及预估工位节拍' },
+  { title: '03 样本建库 · 覆盖典型工况的数据集', desc: '系统采集正常品与各类典型不良品图像，完成标准化缺陷类别定义、标注规范制定与数据集归档。', deliver: '阶段交付物：标注规范清单与验证样本库' },
+  { title: '04 算法训练 · 模型评估与误报漏报分析', desc: '利用DeepTrain平台训练AI模型并结合CVision规则算法，在独立样本集上开展盲测评估，复核漏检与误剔边界。', deliver: '阶段交付物：独立样本测试评估结果及算法模型版本' },
+  { title: '05 现场集成 · 产线联调与接口对接', desc: '完成整机/工位机械安装、电气安全调试，以及按项目约定的PLC剔除信号、MES/QMS数据接口联调。', deliver: '阶段交付物：现场联调记录与操作/维护SOP文档' },
+  { title: '06 验收运维 · 指标达标与持续迭代', desc: '依据检出率、误判率、节拍、连续运行时长及数据完整性等约定指标正式验收，并提供现场培训与后续模型迭代支持。', deliver: '建议验收维度：检出率 · 误判率 · 节拍 · 稳定性 · 数据完整性 · 操作便利性' }
+];
+
+function selectStep(idx) {
+  document.querySelectorAll('#timeline-steps .tl-step').forEach((btn, i) => {
+    btn.className = i === idx
+      ? 'tl-step text-left p-4 rounded-xl bg-sky-500/15 border border-sky-400/60 transition cursor-pointer'
+      : 'tl-step text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 transition cursor-pointer';
+  });
+  const d = TIMELINE_DATA[idx];
+  document.getElementById('tl-detail-title').textContent = d.title;
+  document.getElementById('tl-detail-desc').textContent = d.desc;
+  document.getElementById('tl-detail-deliver').textContent = d.deliver;
+}
+
+function openActionGuide(idx) {
+  const titles = ['行动建议 01：提供典型实物样品', '行动建议 02：明确检测需求与公差', '行动建议 03：开展光学与技术验证'];
+  const bodies = [
+    '请准备至少 10–20 件合格品及涵盖典型外观/尺寸不良的缺陷样件（标注具体缺陷类型），以便工程团队在实验室开展真实光学打样成像。',
+    '请同步提供产品2D/3D图纸、关键尺寸公差范围、外观缺陷判定标准（如允许最大划痕/飞边尺寸）、产线节拍目标及现场空间/供电/气源条件。',
+    '灵鉴智能将在收到样品与需求后输出《样件打样报告》、硬件与软件配置建议及预估节拍，双方以实测数据为基础确定项目实施方案与验收指标。'
+  ];
+  document.getElementById('lightbox-title').textContent = titles[idx];
+  document.getElementById('lightbox-caption').textContent = bodies[idx];
+  document.getElementById('lightbox-modal').classList.remove('hidden');
+  const res = fitCanvas(document.getElementById('canvas-lightbox'));
+  if (res) {
+    const { ctx, w, h } = res;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#45C8FF'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(titles[idx], w * 0.5, h * 0.42);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '13px sans-serif';
+    ctx.fillText('请联络：储先生 19952749762 · 江苏省江阴市青阳镇旌阳湖科创园5号楼', w * 0.5, h * 0.56);
+  }
+}
+
+/* ============================================================================
+ * 17. 全局主动画循环 (requestAnimationFrame)
+ * ============================================================================ */
+let lastTs = performance.now();
+function mainLoop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  try {
+    renderP01(dt);
+    renderP02(dt);
+    renderP05(dt);
+    renderP06(dt);
+    renderP08(dt);
+    renderP11(dt);
+  } catch (err) {
+    // 防止单帧异常中断演示主循环
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+window.onload = function () {
+  goToSlide(0);
+  selectCapability(0);
+  selectSealView(0);
+  selectCase(0);
+  selectStep(0);
+  requestAnimationFrame(mainLoop);
+};
+</script>
+</body>
+</html>
